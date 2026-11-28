@@ -19,13 +19,30 @@
       <div class="statusbar" aria-hidden="true">
         <span class="sb-left">foodmasku</span>
         <span class="sb-time" id="clock">9:41</span>
-        <span class="sb-right">100%</span>
+        <span class="sb-right"><span class="batt-pct">17%</span><span class="batt" aria-hidden="true"><span class="batt-fill"></span></span></span>
       </div>
 
       <section class="home" id="home" aria-label="Home screen">
         <div class="grid" id="appGrid"></div>
         <nav class="dock" id="dock" aria-label="Dock"></nav>
       </section>
+
+      <section class="lock" id="lock" aria-label="Lock screen" hidden>
+        <div class="lock-clock">
+          <div class="lock-time" id="lockTime">9:41</div>
+          <div class="lock-date" id="lockDate"></div>
+        </div>
+        <button class="lock-hint" id="lockHint">
+          <span class="lock-chevron" aria-hidden="true">&#8963;</span>
+          <span class="lock-text">swipe up to open</span>
+        </button>
+      </section>
+
+      <button class="banner" id="banner" hidden>
+        <span class="banner-icon" id="bannerIcon"></span>
+        <span class="banner-text"><strong id="bannerTitle"></strong><span id="bannerBody"></span></span>
+        <span class="banner-time">now</span>
+      </button>
 
       <section class="app" id="app" aria-live="polite" hidden>
         <header class="app-header">
