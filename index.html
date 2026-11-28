@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>foodmasku</title>
+  <meta name="description" content="foodmasku: edible masks, made and eaten.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="scene" id="scene" aria-hidden="true"></div>
+
+  <main class="phone" id="phone">
+    <div class="bezel-top" aria-hidden="true"><span class="camera"></span><span class="speaker"></span></div>
+
+    <div class="screen" id="screen">
+      <div class="statusbar" aria-hidden="true">
+        <span class="sb-left">foodmasku</span>
+        <span class="sb-time" id="clock">9:41</span>
+        <span class="sb-right">100%</span>
+      </div>
+
+      <section class="home" id="home" aria-label="Home screen">
+        <div class="grid" id="appGrid"></div>
+        <nav class="dock" id="dock" aria-label="Dock"></nav>
+      </section>
+
+      <section class="app" id="app" aria-live="polite" hidden>
+        <header class="app-header">
+          <button class="app-back" id="appBack" aria-label="Back to home">&#8249; Home</button>
+          <h1 class="app-title" id="appTitle"></h1>
+          <span class="app-spacer"></span>
+        </header>
+        <div class="app-body" id="appBody"></div>
+      </section>
+    </div>
+
+    <div class="bezel-bottom">
+      <button class="home-button" id="homeButton" aria-label="Home"></button>
+    </div>
+  </main>
+
+  <script src="js/md.js"></script>
+  <script src="js/apps.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
