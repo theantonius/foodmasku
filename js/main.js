@@ -19,7 +19,9 @@
 
   // Wallpapers: random photos from content/photos.md on the phone's lock and home screens.
   (async () => {
-    const pics = (await MD.load("photos")).map(p => src(p.image)).filter(Boolean);
+    const all = await MD.load("photos");
+    const pool = all.some(p => p.wallpaper) ? all.filter(p => p.wallpaper) : all;
+    const pics = pool.map(p => src(p.image)).filter(Boolean);
     if (!pics.length) return;
     const shuffled = pics.sort(() => Math.random() - 0.5);
     const lockPic = shuffled[0], homePic = shuffled[shuffled.length > 1 ? 1 : 0];
@@ -27,8 +29,11 @@
     const fadeIn = (el, url, tint) => {
       const img = new Image();
       img.decoding = "async";
+      const original = new URL(url, location.href).href;
+      img.onerror = () => { if (img.src !== original) img.src = original; }; // resized copy failed → use original
+      url = thumb(url, 1200);
       img.onload = () => {
-        el.style.setProperty("--wall", `${tint}, url("${url}")`);
+        el.style.setProperty("--wall", `${tint}, url("${img.src}")`);
         el.classList.add("wall-on");
       };
       url = new URL(url, location.href).href; // absolute, so CSS doesn't resolve it from /css/
@@ -79,8 +84,10 @@
   };
   folderEl.addEventListener("click", e => { if (!e.target.closest(".folder-box")) closeFolder(); });
 
-  // Notification banner (first entry of content/notifications.md, once per visit)
+  // Notification banner (first entry of content/notifications.md, once per visit). Off for now.
+  const NOTIFICATIONS_ON = false;
   const notify = async () => {
+    if (!NOTIFICATIONS_ON) return;
     try { if (sessionStorage.getItem("fm-notified")) return; sessionStorage.setItem("fm-notified", "1"); } catch {}
     const [n] = await MD.load("notifications");
     if (!n) return;

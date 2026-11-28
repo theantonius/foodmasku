@@ -13,9 +13,10 @@ window.MD = {
   parse(text) {
     const entries = [];
     let cur = null;
+    text = text.replace(/<!--[\s\S]*?-->/g, ""); // drop comments, including multi-line ones
     for (const raw of text.split(/\r?\n/)) {
       const line = raw.trim();
-      if (!line || line.startsWith("<!--")) continue;
+      if (!line) continue;
       if (line.startsWith("## ")) {
         cur = { title: line.slice(3).trim(), body: [] };
         entries.push(cur);

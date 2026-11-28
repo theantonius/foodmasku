@@ -1,6 +1,19 @@
 // App registry. dock: true = sits in the dock. Icons are placeholder emoji until real icons.
 const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const src = p => (/^https?:\/\//.test(p || "") ? p : `content/${p}`);
+// Where media files (content/media/...) live once deployed. Images aren't committed to GitHub;
+// they're uploaded to Cloudflare. Set MEDIA_BASE to that URL (ending in /), e.g. "https://media.foodmasku.com/".
+// On localhost the local content/ folder is always used.
+const MEDIA_BASE = "https://media.foodmasku.com/";
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const src = p => (/^https?:\/\//.test(p || "") ? p : `${!LOCAL && MEDIA_BASE ? MEDIA_BASE : "content/"}${p}`);
+// Smaller copies of media.foodmasku.com images via Cloudflare Image Transformations.
+// Turn on once Transformations is enabled for the foodmasku.com zone. If a resized copy fails, the original loads instead.
+const IMAGE_RESIZE = false;
+const thumb = (url, w) => {
+  const m = IMAGE_RESIZE && (url || "").match(/^https:\/\/media\.foodmasku\.com\/(.+)$/);
+  return m ? `https://media.foodmasku.com/cdn-cgi/image/width=${w},quality=80,format=auto/${m[1]}` : url;
+};
+const fallback = url => `onerror="if(this.src!=='${url}'){this.src='${url}'}"`;
 const isNative = () => document.body.classList.contains("native");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // Accepts YYYY, YYYY-MM, or YYYY-MM-DD. d.precision remembers how much was given.
@@ -33,26 +46,53 @@ window.APPS = [
     async render(body) {
       const photos = await MD.load("photos");
       if (!photos.length) { body.innerHTML = `<p class="empty">Add photos to content/photos.md</p>`; return; }
-      const grid = () => {
-        body.innerHTML = `<div class="photo-grid">${photos.map((p, i) =>
-          `<button data-i="${i}" aria-label="${esc(p.title)}"><img loading="lazy" src="${esc(src(p.image))}" alt="${esc(p.alt || p.title)}"></button>`).join("")}</div>`;
-        body.querySelectorAll(".photo-grid button").forEach(b => (b.onclick = () => view(+b.dataset.i)));
+      // Group into albums, in the order they first appear in photos.md
+      const albums = [];
+      photos.forEach(p => {
+        const name = p.album || "All Photos";
+        let al = albums.find(x => x.name === name);
+        if (!al) albums.push((al = { name, items: [] }));
+        al.items.push(p);
+      });
+      const img = (p, w, cls = "") => {
+        const full = esc(src(p.image));
+        return `<img ${cls} loading="lazy" decoding="async" src="${esc(thumb(src(p.image), w))}" ${fallback(full)} alt="${esc(p.alt || p.title)}">`;
       };
-      // Full-screen viewer: swipe or arrows to move, tap Back/All Photos to return
-      const view = i => {
-        const p = photos[i];
+      const list = () => {
+        if (albums.length === 1) return grid(albums[0], false);
+        body.innerHTML = `<h2 class="photos-h">Albums</h2><div class="album-grid">${albums.map((al, i) => `
+          <button class="album" data-a="${i}">
+            ${img(al.items.find(p => p.cover) || al.items[0], 400)}
+            <span class="album-name">${esc(al.name)}</span>
+            <span class="sub">${al.items.length}</span>
+          </button>`).join("")}</div>`;
+        body.querySelectorAll(".album").forEach(b => (b.onclick = () => grid(albums[+b.dataset.a], true)));
+        body.scrollTop = 0;
+      };
+      const grid = (al, back) => {
+        body.innerHTML = `
+          ${back ? `<button class="pv-all pv-light">‹ Albums</button>` : ""}
+          <h2 class="photos-h">${esc(al.name)}</h2>
+          <div class="photo-grid">${al.items.map((p, i) => `<button data-i="${i}" aria-label="${esc(p.title)}">${img(p, 300)}</button>`).join("")}</div>`;
+        if (back) body.querySelector(".pv-all").onclick = list;
+        body.querySelectorAll(".photo-grid button").forEach(b => (b.onclick = () => view(al, +b.dataset.i, back)));
+        body.scrollTop = 0;
+      };
+      // Full-screen viewer: swipe, arrow keys or ‹ › to move
+      const view = (al, i, back) => {
+        const items = al.items, p = items[i];
         body.innerHTML = `
           <div class="photo-view">
-            <button class="pv-all">‹ All Photos</button>
-            <img src="${esc(src(p.image))}" alt="${esc(p.alt || p.title)}">
+            <button class="pv-all">‹ ${esc(al.name)}</button>
+            ${img(p, 1200)}
             <div class="pv-bar">
               <button class="pv-prev" aria-label="Previous" ${i ? "" : "disabled"}>‹</button>
-              <span>${esc(p.title)} · ${i + 1}/${photos.length}</span>
-              <button class="pv-next" aria-label="Next" ${i < photos.length - 1 ? "" : "disabled"}>›</button>
+              <span>${esc(p.title)} · ${i + 1}/${items.length}</span>
+              <button class="pv-next" aria-label="Next" ${i < items.length - 1 ? "" : "disabled"}>›</button>
             </div>
           </div>`;
-        const go = d => { const j = i + d; if (j >= 0 && j < photos.length) view(j); };
-        body.querySelector(".pv-all").onclick = grid;
+        const go = d => { const j = i + d; if (j >= 0 && j < items.length) view(al, j, back); };
+        body.querySelector(".pv-all").onclick = () => grid(al, back);
         body.querySelector(".pv-prev").onclick = () => go(-1);
         body.querySelector(".pv-next").onclick = () => go(1);
         let x0 = null;
@@ -62,7 +102,7 @@ window.APPS = [
         body.onkeydown = e => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); };
         body.tabIndex = -1; body.focus();
       };
-      grid();
+      list();
     },
   },
   {
@@ -118,14 +158,19 @@ window.APPS = [
     async render(body) {
       const items = (await MD.load("press")).sort((a, b) => (toDate(b.date) || 0) - (toDate(a.date) || 0));
       const tag = { podcast: "🎧 Podcast", video: "▶ Video", interview: "Interview" };
+      // Outlet logo: logo: field in press.md, else the site's icon looked up from the article's domain.
+      const logo = n => {
+        if (n.logo) return src(n.logo);
+        try { return `https://www.google.com/s2/favicons?domain=${new URL(n.link).hostname}&sz=64`; } catch { return ""; }
+      };
       const story = n => `
         <a class="story" ${extLink(n.link)}>
           <div class="story-text">
-            <div class="story-outlet">${esc(n.outlet || "")}</div>
+            <div class="story-outlet">${logo(n) ? `<img class="story-logo" src="${esc(logo(n))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span>${esc(n.outlet || "")}</span></div>
             <div class="story-title">${esc(n.title)}</div>
             <div class="sub">${[fmtDate(toDate(n.date)), tag[n.type]].filter(Boolean).join(" · ")}</div>
           </div>
-          ${n.image ? `<img loading="lazy" src="content/${esc(n.image)}" alt="">` : ""}
+          ${n.image ? `<img class="story-thumb" loading="lazy" src="${esc(src(n.image))}" alt="" onerror="this.remove()">` : ""}
         </a>`;
       const top = items.filter(n => n.featured);
       body.innerHTML = items.length ? `<div class="news">
