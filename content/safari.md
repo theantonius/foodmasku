@@ -1,12 +1,5 @@
-# Safari Favorites
-<!-- One block per site. app = optional app deep link used on phones. icon = optional image in assets/icons/ -->
+# Safari
+<!-- home = the page Safari loads inside the phone -->
 
-## Instagram
-url: https://www.instagram.com/foodmasku/
-app: instagram://user?username=foodmasku
-
-## TikTok
-url: https://www.tiktok.com/@foodmasku
-
-## X
-url: https://x.com/foodmasku
+## antoni.us
+home: https://antoni.us

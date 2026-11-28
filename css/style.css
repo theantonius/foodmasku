@@ -28,9 +28,12 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 .scene {
   position: fixed; inset: 0;
   background: radial-gradient(circle at 30% 30%, #f7c9a9, #c96b5c 60%, #5b2a2a);
-  background-size: cover; background-position: center;
-  transition: opacity 1.5s ease;
 }
+.scene-layer {
+  position: absolute; inset: 0; opacity: 0;
+  background: center / cover no-repeat; transition: opacity 1.5s ease;
+}
+.scene-layer.on { opacity: 1; }
 
 /* Phone frame */
 .phone {
@@ -54,31 +57,34 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 .screen {
   position: relative;
   width: var(--screen-w); height: var(--screen-h);
-  background: linear-gradient(160deg, #ffb199, #ff0844);
+  background-color: #ff0844;
+  background-image: linear-gradient(160deg, #ffb199, #ff0844);
+  background-size: cover; background-position: center;
   overflow: hidden;
 }
 
 /* Status bar */
 .statusbar {
   position: absolute; top: 0; left: 0; right: 0; z-index: 5;
-  height: 20px; padding: 0 6px;
+  height: 40px; padding: 0 10px;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-  font-size: 14px; font-weight: 600; color: #fff;
+  font-size: 26px; font-weight: 700; letter-spacing: -.02em; color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.35);
 }
 .sb-left { justify-self: start; }
-.sb-time { justify-self: center; }
-.sb-right { justify-self: end; display: flex; align-items: center; gap: 4px; }
-.batt-pct { color: #ff3b30; }
+.sb-time { justify-self: center; font-weight: 400; }
+.sb-right { justify-self: end; display: flex; align-items: center; gap: 6px; }
+.batt-pct { color: #ff3b30; font-weight: 400; }
 .batt {
-  position: relative; width: 24px; height: 11px; border-radius: 3px;
-  border: 1px solid currentColor; opacity: .9; padding: 1px;
+  position: relative; width: 44px; height: 21px; border-radius: 6px;
+  border: 2px solid currentColor; opacity: .9; padding: 2px;
 }
-.batt::after { content: ""; position: absolute; right: -3px; top: 3px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
-.batt-fill { display: block; height: 100%; width: 17%; border-radius: 1px; background: #ff3b30; }
-.screen.app-open .statusbar { color: #000; }
+.batt::after { content: ""; position: absolute; right: -5px; top: 5px; width: 3px; height: 7px; border-radius: 0 2px 2px 0; background: currentColor; }
+.batt-fill { display: block; height: 100%; width: 17%; border-radius: 2px; background: #ff3b30; }
+.screen.app-open .statusbar { color: #000; text-shadow: none; }
 
 /* Home screen */
-.home { position: absolute; inset: 20px 0 0; display: flex; flex-direction: column; }
+.home { position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; }
 .grid {
   flex: 1;
   display: grid; grid-template-columns: repeat(4, 1fr);
@@ -98,13 +104,14 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
   background: rgba(255,255,255,.3); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 12px;
 }
-.dock .icon span:last-child { display: none; }
+.dock { height: 104px; display: flex; justify-content: center; gap: 28px; }
+.dock .icon { width: 64px; }
 
 /* App view */
 .app {
   position: absolute; inset: 0; z-index: 4;
   background: var(--ios-bg); color: var(--ios-text);
-  display: flex; flex-direction: column; padding-top: 20px;
+  display: flex; flex-direction: column; padding-top: 40px;
   animation: appOpen .28s cubic-bezier(.2,.8,.2,1);
 }
 .app.closing { animation: appClose .22s ease-in forwards; }
@@ -128,7 +135,8 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 .empty { padding: 40px 24px; text-align: center; color: var(--ios-sub); }
 
 /* Notes */
-.note { background: #fff; min-height: 100%; padding: 20px; font-size: 19px; line-height: 1.45; }
+.app-body:has(.note) { background: #fff; }
+.note { background: #fff; padding: 20px; font-size: 19px; line-height: 1.45; }
 .note h2 { font-size: 29px; margin-bottom: 12px; }
 .note p { margin-bottom: 12px; }
 
@@ -145,11 +153,20 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 
 /* Photos */
 .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
-.photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.photo-grid button { display: block; padding: 0; }
+.photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #ddd; }
+.app-body:has(.photo-view) { background: #000; }
+.photo-view { height: 100%; display: flex; flex-direction: column; background: #000; color: #fff; touch-action: pan-y; }
+.photo-view img { flex: 1; width: 100%; object-fit: contain; min-height: 0; user-select: none; -webkit-user-drag: none; }
+.pv-all { align-self: flex-start; color: var(--ios-blue); font-size: 19px; padding: 10px 12px; }
+.pv-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; font-size: 16px; }
+.pv-bar button { font-size: 32px; width: 44px; color: #fff; }
+.pv-bar button:disabled { opacity: .25; }
 
 /* Videos */
 .video-card { background: #fff; margin-bottom: 8px; }
-.video-card iframe, .video-card .ph { width: 100%; aspect-ratio: 16/9; border: 0; display: block; background: #000; }
+.video-card iframe, .video-card video, .video-card .ph { width: 100%; aspect-ratio: 16/9; border: 0; display: block; background: #000; }
+.video-card video { aspect-ratio: auto; height: auto; max-height: 520px; object-fit: contain; }
 .video-card .meta { padding: 10px 12px; font-size: 17px; font-weight: 600; }
 
 /* Software Update */
@@ -157,10 +174,20 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 .update h3 { font-size: 18px; }
 .update ul { margin: 8px 0 0 18px; font-size: 17px; line-height: 1.5; }
 
+/* Wallpaper fade-in: photo sits on a layer above the gradient and fades in once loaded */
+.screen::before, .lock::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--wall, none) center / cover no-repeat; opacity: 0; transition: opacity .6s ease;
+}
+.screen.wall-on::before, .lock.wall-on::before { opacity: 1; }
+.lock > * { position: relative; z-index: 1; }
+
 /* Lock screen */
 .lock {
   position: absolute; inset: 0; z-index: 8;
-  background: linear-gradient(160deg, #ffb199, #ff0844);
+  background-color: #ff0844;
+  background-image: linear-gradient(160deg, #ffb199, #ff0844);
+  background-size: cover; background-position: center;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   padding: 70px 0 28px; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none;
   cursor: grab; will-change: transform;
@@ -183,6 +210,33 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 .lock.bounce { animation: bounce .5s ease; }
 @keyframes bounce { 0%,100% { transform: none; } 40% { transform: translateY(-40px); } }
 
+/* Glass icons (all app icons share the see-through look) */
+.glass {
+  background: linear-gradient(145deg, rgba(255,255,255,.45), rgba(255,255,255,.15));
+  backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.25), 0 4px 12px rgba(0,0,0,.18);
+}
+
+/* Folder */
+.folder-icon {
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 14px; gap: 3px; padding: 8px; align-content: start;
+}
+.mini { width: 14px; height: 14px; border-radius: 4px; display: grid; place-items: center; font-size: 8px; }
+.folder {
+  position: absolute; inset: 0; z-index: 7;
+  background: rgba(0,0,0,.25); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  opacity: 0; transition: opacity .2s ease;
+}
+.folder.show { opacity: 1; }
+.folder-name { color: #fff; font-size: 29px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.folder-box {
+  width: 80%; padding: 18px 10px; border-radius: 28px;
+  background: rgba(255,255,255,.35); display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 0;
+  transform: scale(.85); transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+.folder.show .folder-box { transform: none; }
+
 /* Notification banner */
 .banner {
   position: absolute; top: 8px; left: 8px; right: 8px; z-index: 10;
@@ -202,7 +256,13 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
   display: block; color: #fff; text-decoration: none; margin-bottom: 12px; padding: 14px 16px;
   border-radius: 12px; background: linear-gradient(135deg, #ff5e62, #ff9966);
 }
-.pass.expired { background: #3a3a3c; color: #c7c7cc; }
+.pass.type-solo { background: linear-gradient(135deg, #ff2d55, #ff9500); }
+.pass.type-screens { background: linear-gradient(135deg, #5856d6, #af52de); }
+.pass.type-talk { background: linear-gradient(135deg, #007aff, #5ac8fa); }
+.pass.type-festival, .pass.type-fair { background: linear-gradient(135deg, #34c759, #30b0c7); }
+.pass.type-performance, .pass.type-screening { background: linear-gradient(135deg, #ff9500, #ffcc00); color: #1c1c1e; }
+.pass.expired { filter: saturate(.55) brightness(.8); }
+.pass-row > div { flex: 1; }
 .pass-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: .08em; opacity: .85; }
 .pass-title { font-size: 26px; font-weight: 700; margin: 10px 0 12px; }
 .pass-row { display: flex; gap: 24px; font-size: 17px; margin-top: 8px; }
@@ -214,6 +274,7 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 
 /* News */
 .news { background: #fff; }
+.news-h { font-size: 26px; font-weight: 800; padding: 16px 16px 4px; }
 .story { display: flex; gap: 12px; padding: 14px 16px; border-bottom: .5px solid #e5e5ea; color: inherit; text-decoration: none; }
 .story-text { flex: 1; }
 .story-outlet { font-size: 14px; font-weight: 800; text-transform: uppercase; color: #e8202a; }
@@ -231,14 +292,15 @@ button { font: inherit; border: 0; background: none; cursor: pointer; color: inh
 .compose button { width: 32px; height: 32px; border-radius: 50%; background: var(--ios-blue); color: #fff; font-weight: 700; align-self: center; }
 
 /* Safari */
-.safari { background: #f2f2f7; min-height: 100%; }
-.safari-bar { margin: 10px 12px; padding: 8px; border-radius: 10px; background: #e3e3e8; text-align: center; font-size: 18px; color: #3c3c43; }
-.safari-h { font-size: 24px; padding: 10px 16px; }
-.fav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; padding: 0 12px 20px; }
-.fav { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: #000; }
-.fav-tile { width: 60px; height: 60px; border-radius: 12px; background: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 600; color: #8e8e93; box-shadow: 0 1px 3px rgba(0,0,0,.1); overflow: hidden; }
-.fav-tile img { width: 100%; height: 100%; object-fit: cover; }
-.fav-name { font-size: 16px; text-align: center; }
+.app-body:has(.safari) { overflow: hidden; }
+.safari { height: 100%; display: flex; flex-direction: column; background: #f2f2f7; }
+.safari-bar {
+  display: flex; justify-content: center; gap: 8px; align-items: center;
+  margin: 8px 10px; padding: 8px 12px; border-radius: 10px; background: #e3e3e8;
+  font-size: 18px; color: #1c1c1e; text-decoration: none;
+}
+.safari-open { color: var(--ios-blue); font-weight: 600; }
+.safari-frame { flex: 1; width: 100%; border: 0; background: #fff; }
 
 /* Camera teaser */
 .app:has(.camera-teaser) { background: #000; }
@@ -255,10 +317,10 @@ body.native .screen { width: 100vw; height: 100dvh; }
 body.native .statusbar { display: none; }
 body.native .home { inset: env(safe-area-inset-top, 0) 0 0; }
 body.native .app { padding-top: env(safe-area-inset-top, 0); }
-body.native .dock { padding-bottom: env(safe-area-inset-bottom, 0); height: calc(92px + env(safe-area-inset-bottom, 0)); }
+body.native .dock { padding-bottom: env(safe-area-inset-bottom, 0); height: calc(104px + env(safe-area-inset-bottom, 0)); }
 
 @media (prefers-reduced-motion: reduce) {
   .app, .app.closing { animation: none; }
-  .scene, .banner, .lock.release { transition: none; }
+  .scene-layer, .banner, .lock.release, .folder, .folder-box { transition: none; }
   .lock-chevron, .lock-text { animation: none; color: #fff; }
 }

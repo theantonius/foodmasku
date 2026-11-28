@@ -1,6 +1,6 @@
 # Notifications
 <!-- Only the first entry shows, as a banner when the page loads. app = which app opens on tap. -->
 
-## foodmasku OS 0.1
-body: Welcome! Tap to see what's new.
-app: settings
+## Exhibits
+body: New show: Det performative bildet, Moss Kunstforening, Norway. Jan 9 – Feb 7, 2027
+app: wallet

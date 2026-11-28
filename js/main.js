@@ -17,6 +17,27 @@
   };
   addEventListener("resize", fit); fit();
 
+  // Wallpapers: random photos from content/photos.md on the phone's lock and home screens.
+  (async () => {
+    const pics = (await MD.load("photos")).map(p => src(p.image)).filter(Boolean);
+    if (!pics.length) return;
+    const shuffled = pics.sort(() => Math.random() - 0.5);
+    const lockPic = shuffled[0], homePic = shuffled[shuffled.length > 1 ? 1 : 0];
+    // Load each photo first, then fade it in, so there's no half-drawn image.
+    const fadeIn = (el, url, tint) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        el.style.setProperty("--wall", `${tint}, url("${url}")`);
+        el.classList.add("wall-on");
+      };
+      url = new URL(url, location.href).href; // absolute, so CSS doesn't resolve it from /css/
+      img.src = url;
+    };
+    fadeIn($("lock"), lockPic, "linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,0) 40%, rgba(0,0,0,.35))");
+    fadeIn(screen, homePic, "linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.05) 30%, rgba(0,0,0,.25))");
+  })();
+
   // Clock
   const tick = () => {
     const d = new Date();
@@ -27,13 +48,36 @@
   tick(); setInterval(tick, 30000);
 
   // Icons: home grid + dock
-  const iconHTML = a => `<span class="icon-img" style="background:${a.color}">${a.icon}</span><span>${a.name}</span>`;
+  const iconHTML = a => `<span class="icon-img glass">${a.icon}</span><span>${a.name}</span>`;
+  const folderHTML = a => `<span class="icon-img glass folder-icon">${a.folder.map(i => `<span class="mini">${i.icon}</span>`).join("")}</span><span>${a.name}</span>`;
   APPS.forEach(a => {
     const b = document.createElement("button");
-    b.className = "icon"; b.innerHTML = iconHTML(a); b.setAttribute("aria-label", a.name);
-    b.onclick = () => (location.hash = a.id);
+    b.className = "icon"; b.setAttribute("aria-label", a.name);
+    b.innerHTML = a.folder ? folderHTML(a) : iconHTML(a);
+    b.onclick = () => (a.folder ? openFolder(a) : (location.hash = a.id));
     $(a.dock ? "dock" : "appGrid").appendChild(b);
   });
+
+  // Folder overlay (Socials): links out — app on phones, new tab on desktop
+  const folderEl = document.createElement("div");
+  folderEl.className = "folder"; folderEl.hidden = true;
+  screen.appendChild(folderEl);
+  const closeFolder = () => { if (folderEl.hidden) return false; folderEl.classList.remove("show"); setTimeout(() => (folderEl.hidden = true), 200); return true; };
+  const openFolder = f => {
+    folderEl.innerHTML = `
+      <div class="folder-name">${f.name}</div>
+      <div class="folder-box" role="dialog" aria-label="${f.name}">
+        ${f.folder.map(i => {
+          const href = native && i.app ? i.app : i.url;
+          const extra = native && i.app ? ` data-fallback="${i.url}"` : ` target="_blank" rel="noopener"`;
+          return `<a class="icon folder-item" href="${href}"${extra}>${iconHTML(i)}</a>`;
+        }).join("")}
+      </div>`;
+    folderEl.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => folderEl.classList.add("show")));
+    folderEl.querySelector("a")?.focus();
+  };
+  folderEl.addEventListener("click", e => { if (!e.target.closest(".folder-box")) closeFolder(); });
 
   // Notification banner (first entry of content/notifications.md, once per visit)
   const notify = async () => {
@@ -56,21 +100,17 @@
   };
 
 
-  // Lock screen: swipe up (or tap / Enter / home button) to open. Once per visit; skipped on deep links.
+  // Lock screen: swipe up (or tap / Enter / home button) to open. Shows on every page load.
   const lock = $("lock");
   let locked = false;
   const unlock = () => {
     if (!locked) return;
     locked = false;
-    try { sessionStorage.setItem("fm-unlocked", "1"); } catch {}
     lock.classList.add("release");
     requestAnimationFrame(() => { lock.style.transform = "translateY(-100%)"; lock.style.opacity = ".6"; });
     setTimeout(() => { lock.hidden = true; notify(); }, 350);
   };
   const setupLock = () => {
-    let seen = false;
-    try { seen = !!sessionStorage.getItem("fm-unlocked"); } catch {}
-    if (seen || location.hash) return false;
     locked = true; lock.hidden = false;
     let startY = null, dy = 0, t0 = 0;
     lock.addEventListener("pointerdown", e => {
@@ -117,11 +157,11 @@
   const goHome = () => { if (location.hash) history.pushState("", "", location.pathname); close(); };
 
   addEventListener("hashchange", route);
-  $("homeButton").onclick = () => (locked ? unlock() : goHome());
+  $("homeButton").onclick = () => (locked ? unlock() : closeFolder() || goHome());
   $("appBack").onclick = goHome;
   addEventListener("keydown", e => {
     if (locked && ["Enter", " ", "ArrowUp"].includes(e.key)) { e.preventDefault(); unlock(); }
-    else if (e.key === "Escape") goHome();
+    else if (e.key === "Escape") closeFolder() || goHome();
   });
   route();
   if (!setupLock()) notify();
