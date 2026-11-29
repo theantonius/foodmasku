@@ -13,7 +13,12 @@
     const phone = $("phone");
     phone.style.transform = "none";
     const s = Math.min(1, (innerHeight - 80) / phone.offsetHeight, (innerWidth - 40) / phone.offsetWidth);
-    phone.style.transform = `scale(${s})`;
+    // Layout centers the unscaled phone, which sits low when it's taller than the window.
+    // Shift it so the scaled phone is centered in the viewport.
+    const r = phone.getBoundingClientRect();
+    const dx = innerWidth / 2 - (r.left + r.width / 2);
+    const dy = innerHeight / 2 - (r.top + r.height / 2);
+    phone.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
   };
   addEventListener("resize", fit); fit();
 
