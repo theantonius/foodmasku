@@ -149,14 +149,14 @@
   };
 
   // Open / close
-  const open = async id => {
+  const open = async (id, arg) => {
     const a = APPS.find(x => x.id === id);
     if (!a) return close();
     $("appTitle").textContent = a.name;
     $("appBody").innerHTML = "";
     app.hidden = false; app.classList.remove("closing");
     screen.classList.add("app-open");
-    await a.render($("appBody"));
+    await a.render($("appBody"), arg);
   };
   const close = () => {
     if (app.hidden) return;
@@ -165,7 +165,8 @@
     const done = () => { app.hidden = true; app.classList.remove("closing"); };
     matchMedia("(prefers-reduced-motion: reduce)").matches ? done() : setTimeout(done, 220);
   };
-  const route = () => { const id = location.hash.slice(1); id ? open(id) : close(); };
+  // #app or #app/arg (e.g. #photos/nafas opens that project album)
+  const route = () => { const [id, arg] = decodeURIComponent(location.hash.slice(1)).split("/"); id ? open(id, arg) : close(); };
   const goHome = () => { if (location.hash) history.pushState("", "", location.pathname); close(); };
 
   addEventListener("hashchange", route);

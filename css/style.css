@@ -331,3 +331,21 @@ body.native .dock { padding-bottom: env(safe-area-inset-bottom, 0); height: calc
   .scene-layer, .banner, .lock.release, .folder, .folder-box { transition: none; }
   .lock-chevron, .lock-text { animation: none; color: #fff; }
 }
+
+/* Project albums: note tile (a Notes "screenshot" in real text), video badge, note + video in the viewer */
+.photo-grid button { position: relative; }
+.vbadge { position: absolute; left: 6px; bottom: 6px; color: #fff; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.pnote-tile { aspect-ratio: 1; overflow: hidden; background: #fff; text-align: left; }
+.pnote { background: #fff; color: #1c1c1e; font-size: 9px; line-height: 1.3; height: 100%; padding: 0 7px 7px; overflow: hidden; }
+.pnote-bar { color: #e0a800; font-weight: 600; padding: 5px 0 4px; }
+.pnote-title { font-weight: 800; font-size: 11px; line-height: 1.15; margin-bottom: 3px; }
+.pnote-meta { color: #8e8e93; }
+.pnote p { margin-top: 4px; }
+.pv-note { flex: 1; min-height: 0; overflow-y: auto; background: #fff; }
+.pnote-full { font-size: 19px; line-height: 1.45; padding: 0 20px 24px; height: auto; }
+.pnote-full .pnote-bar { font-size: 17px; padding: 12px 0 10px; }
+.pnote-full .pnote-title { font-size: 29px; margin-bottom: 8px; }
+.pnote-full .pnote-meta { font-size: 16px; }
+.pnote-full p { margin-top: 14px; }
+.pnote-full a { color: var(--ios-blue); }
+.pv-video { flex: 1; min-height: 0; width: 100%; background: #000; }

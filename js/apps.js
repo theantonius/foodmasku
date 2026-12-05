@@ -39,13 +39,55 @@ document.addEventListener("click", e => {
   if (a) setTimeout(() => { if (!document.hidden) location.href = a.dataset.fallback; }, 900);
 });
 
+// Projects: content/projects.md + shows.md + media/manifest.csv (written when media is copied to R2).
+const slugify = t => String(t).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const csvRows = text => {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const [head, ...body] = rows.filter(r => r.some(x => x.trim()));
+  return head ? body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] || "").trim()]))) : [];
+};
+let projectsCache;
+const loadProjects = () => projectsCache ||= (async () => {
+  const [list, shows, manifest] = await Promise.all([
+    MD.load("projects"), MD.load("shows"),
+    fetch("media/manifest.csv", { cache: "no-cache" }).then(r => (r.ok ? r.text() : "")).then(csvRows).catch(() => []),
+  ]);
+  const base = MEDIA_BASE; // project media lives on R2 even when testing locally
+  return list.map(p => {
+    const show = shows.find(s => s.title === p.show);
+    const items = p.album ? manifest.filter(m => m.project === p.album).map((m, n) => {
+      const stem = `${base}projects/${m.project}/${m.slug}`;
+      // File names are camera/export names, so label media by project instead.
+      return { type: m.type, title: `${p.title} ${n + 1}`, thumb: `${stem}-thumb.jpg`,
+        src: m.type === "video" ? `${stem}.mp4` : `${stem}.jpg`, poster: m.type === "video" ? `${stem}-poster.jpg` : "" };
+    }) : [];
+    return { ...p, id: slugify(p.title), showData: show, items };
+  });
+})();
+// Lines shown under a project's title in its note: from shows.md, else the year.
+const projectMeta = p => {
+  const s = p.showData;
+  if (!s) return p.year ? [p.year] : [];
+  const range = s.end ? `${fmtDate(toDate(s.start))} – ${fmtDate(toDate(s.end))}` : fmtDate(toDate(s.start));
+  return [[s.venue, s.city].filter(Boolean).join(", "), range, s.work && `Work: ${s.work}`, s.curator && `Curated by ${s.curator}`].filter(Boolean);
+};
+
 window.APPS = [
   // ---------- Home grid ----------
   {
     id: "photos", name: "Photos", icon: "🌼", color: "#fff",
-    async render(body) {
-      const photos = await MD.load("photos");
-      if (!photos.length) { body.innerHTML = `<p class="empty">Add photos to content/photos.md</p>`; return; }
+    async render(body, arg) {
+      const [photos, projects] = await Promise.all([MD.load("photos"), loadProjects()]);
+      const projAlbums = projects.filter(p => p.items.length).map(p => ({ name: p.title, project: p, items: p.items }));
+      if (!photos.length && !projAlbums.length) { body.innerHTML = `<p class="empty">Add photos to content/photos.md</p>`; return; }
       // Group into albums, in the order they first appear in photos.md
       const albums = [];
       photos.forEach(p => {
@@ -55,65 +97,94 @@ window.APPS = [
         al.items.push(p);
       });
       const img = (p, w, cls = "") => {
+        if (p.type) { // project media: small thumbnail in grids, full copy in the viewer
+          const u = w <= 400 ? p.thumb : (p.type === "video" ? p.poster : p.src);
+          return `<img ${cls} loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(p.title)}">`;
+        }
         const full = esc(src(p.image));
         return `<img ${cls} loading="lazy" decoding="async" src="${esc(thumb(src(p.image), w))}" ${fallback(full)} alt="${esc(p.alt || p.title)}">`;
       };
-      const list = () => {
-        if (albums.length === 1) return grid(albums[0], false);
-        body.innerHTML = `<h2 class="photos-h">Albums</h2><div class="album-grid">${albums.map((al, i) => `
-          <button class="album" data-a="${i}">
+      // The project's note, drawn like a Notes screenshot but as real text.
+      const noteHTML = (pr, full) => `
+        <div class="pnote${full ? " pnote-full" : ""}">
+          <div class="pnote-bar">Notes</div>
+          <div class="pnote-title">${esc(pr.title)}</div>
+          ${projectMeta(pr).map(l => `<div class="pnote-meta">${esc(l)}</div>`).join("")}
+          ${pr.body.map(t => `<p>${esc(t)}</p>`).join("")}
+          ${full && pr.showData && pr.showData.link ? `<p><a ${extLink(pr.showData.link)}>More about this show ↗</a></p>` : ""}
+        </div>`;
+      const tile = (p, w) => `${img(p, w)}${p.type === "video" ? `<span class="vbadge" aria-label="Video">▶</span>` : ""}`;
+      const all = [...projAlbums, ...albums];
+      const cards = (set, off) => set.map((al, i) => `
+          <button class="album" data-a="${i + off}">
             ${img(al.items.find(p => p.cover) || al.items[0], 400)}
             <span class="album-name">${esc(al.name)}</span>
             <span class="sub">${al.items.length}</span>
-          </button>`).join("")}</div>`;
-        body.querySelectorAll(".album").forEach(b => (b.onclick = () => grid(albums[+b.dataset.a], true)));
+          </button>`).join("");
+      const list = () => {
+        if (all.length === 1) return grid(all[0], false);
+        // Two shows can share one album folder (Farm-to-Face): list it once; both still open it from Exhibits.
+        const shown = projAlbums.map((al, i) => [al, i]).filter(([al], i, arr) => arr.findIndex(([b]) => b.project.album === al.project.album) === i);
+        body.innerHTML = `
+          ${projAlbums.length ? `<h2 class="photos-h">Projects</h2><div class="album-grid">${shown.map(([al, i]) => cards([al], i)).join("")}</div>` : ""}
+          ${albums.length ? `<h2 class="photos-h">Albums</h2><div class="album-grid">${cards(albums, projAlbums.length)}</div>` : ""}`;
+        body.querySelectorAll(".album").forEach(b => (b.onclick = () => grid(all[+b.dataset.a], true)));
         body.scrollTop = 0;
       };
       const grid = (al, back) => {
         body.innerHTML = `
           ${back ? `<button class="pv-all pv-light">‹ Albums</button>` : ""}
           <h2 class="photos-h">${esc(al.name)}</h2>
-          <div class="photo-grid">${al.items.map((p, i) => `<button data-i="${i}" aria-label="${esc(p.title)}">${img(p, 300)}</button>`).join("")}</div>`;
+          <div class="photo-grid">${al.project ? `<button class="pnote-tile" data-i="-1" aria-label="About ${esc(al.name)}">${noteHTML(al.project)}</button>` : ""}${al.items.map((p, i) => `<button data-i="${i}" aria-label="${esc(p.title)}">${tile(p, 300)}</button>`).join("")}</div>`;
         if (back) body.querySelector(".pv-all").onclick = list;
         body.querySelectorAll(".photo-grid button").forEach(b => (b.onclick = () => view(al, +b.dataset.i, back)));
         body.scrollTop = 0;
       };
       // Full-screen viewer: swipe, arrow keys or ‹ › to move
+      // i = -1 is a project's note; it comes before the first photo.
       const view = (al, i, back) => {
-        const items = al.items, p = items[i];
+        const items = al.items, p = items[i], first = al.project ? -1 : 0;
+        const stage = i < 0 ? `<div class="pv-note">${noteHTML(al.project, true)}</div>`
+          : p.type === "video" ? `<video class="pv-video" src="${esc(p.src)}" poster="${esc(p.poster)}" controls playsinline preload="metadata"></video>`
+          : img(p, 1200);
         body.innerHTML = `
           <div class="photo-view">
             <button class="pv-all">‹ ${esc(al.name)}</button>
-            ${img(p, 1200)}
+            ${stage}
             <div class="pv-bar">
-              <button class="pv-prev" aria-label="Previous" ${i ? "" : "disabled"}>‹</button>
-              <span>${esc(p.title)} · ${i + 1}/${items.length}</span>
+              <button class="pv-prev" aria-label="Previous" ${i > first ? "" : "disabled"}>‹</button>
+              <span>${i < 0 ? "About" : `${p.type ? "" : `${esc(p.title)} · `}${i + 1}/${items.length}`}</span>
               <button class="pv-next" aria-label="Next" ${i < items.length - 1 ? "" : "disabled"}>›</button>
             </div>
           </div>`;
-        const go = d => { const j = i + d; if (j >= 0 && j < items.length) view(al, j, back); };
+        const go = d => { const j = i + d; if (j >= first && j < items.length) view(al, j, back); };
         body.querySelector(".pv-all").onclick = () => grid(al, back);
         body.querySelector(".pv-prev").onclick = () => go(-1);
         body.querySelector(".pv-next").onclick = () => go(1);
         let x0 = null;
         const el = body.querySelector(".photo-view");
-        el.addEventListener("pointerdown", e => (x0 = e.clientX));
+        el.addEventListener("pointerdown", e => (x0 = e.target.closest("video, a") ? null : e.clientX));
         el.addEventListener("pointerup", e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(e.clientX < x0 ? 1 : -1); x0 = null; });
         body.onkeydown = e => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); };
         body.tabIndex = -1; body.focus();
       };
-      list();
+      // #photos/<project-id> opens that project's album directly (used by Exhibits).
+      const target = arg && all.find(al => al.project && al.project.id === arg);
+      target ? grid(target, true) : list();
     },
   },
   {
     id: "videos", name: "Videos", icon: "▶️", color: "#ff3b30",
     async render(body) {
-      const vids = await MD.load("videos");
+      const [own, projects] = await Promise.all([MD.load("videos"), loadProjects()]);
+      // Project videos show here too, so nothing is entered twice.
+      const vids = [...own, ...projects.flatMap(p => p.items.filter(i => i.type === "video")
+        .map(i => ({ title: p.title, file: i.src, poster: i.poster, date: p.showData && p.showData.start })))];
       const player = v =>
         v.stream && !/REPLACE/.test(v.stream)
           ? `<iframe loading="lazy" src="https://iframe.videodelivery.net/${esc(v.stream)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(v.title)}"></iframe>`
           : v.file
-          ? `<video src="${esc(v.file)}" controls playsinline preload="metadata"></video>`
+          ? `<video src="${esc(v.file)}"${v.poster ? ` poster="${esc(v.poster)}"` : ""} controls playsinline preload="${v.poster ? "none" : "metadata"}"></video>`
           : `<div class="ph"></div>`;
       body.innerHTML = vids.length ? vids.map(v => `
         <div class="video-card">
@@ -133,8 +204,10 @@ window.APPS = [
       const past = shows.filter(s => s.e && s.e < now).sort((a, b) => b.s - a.s);
       const LABEL = { solo: "SOLO SHOW", group: "GROUP SHOW", screens: "PUBLIC SCREENS", festival: "FESTIVAL", fair: "ART FAIR", talk: "TALK", performance: "PERFORMANCE", screening: "SCREENING" };
       const range = s => s.end ? `${fmtDate(s.s)} – ${fmtDate(toDate(s.end))}` : fmtDate(s.s);
+      const projects = await loadProjects();
+      const album = s => { const p = projects.find(x => x.show === s.title && x.items.length); return p ? `href="#photos/${esc(p.id)}"` : ""; };
       const pass = (s, old) => `
-        <a class="pass type-${esc(s.type || "group")}${old ? " expired" : ""}" ${s.link ? extLink(s.link) : ""}>
+        <a class="pass type-${esc(s.type || "group")}${old ? " expired" : ""}" ${album(s) || (s.link ? extLink(s.link) : "")}>
           <div class="pass-top"><span>${LABEL[s.type] || "SHOW"}</span><span>${old ? "PAST" : "UPCOMING"}</span></div>
           <div class="pass-title">${esc(s.title)}</div>
           <div class="pass-row">
