@@ -134,7 +134,10 @@ function render() {
     const lib = it => /\/originals\/[0-9A-F]\//.test(it.path) && it.date;
     const day = it => new Date(new Date(it.date).getTime() - 3 * 3600e3).toISOString().slice(0, 10);
     for (const it of pr.items) (groups[lib(it) ? `Photos library · ${day(it)}` : it.path.slice(0, it.path.lastIndexOf("/"))] ||= []).push(it);
-    for (const g of Object.values(groups)) g.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    // Items already on the site follow the site order (manifest); others go by date, then natural name order.
+    const nat = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+    const mi = it => (siteOrder[it.id] ?? 1e9);
+    for (const g of Object.values(groups)) g.sort((a, b) => mi(a) - mi(b) || (a.date || "").localeCompare(b.date || "") || nat(a, b));
     return `<section id="${esc(pr.project)}"><h2>${esc(TITLES[pr.project] || pr.project)}</h2>
       <div class="meta"><span data-count="${esc(pr.project)}"></span>
       <button type="button" data-all="${esc(pr.project)}">Tick all</button><button type="button" data-none="${esc(pr.project)}">Clear</button>
@@ -312,7 +315,9 @@ fetch("media/manifest.csv?" + Date.now()).then(r => r.text()).then(t => {
   window.__arrange = () => state;
 });
 
-fetch("media/candidates.json?" + Date.now()).then(r => r.json()).then(d => {
+let siteOrder = {};
+Promise.all([fetch("media/candidates.json?" + Date.now()).then(r => r.json()),
+  fetch("media/manifest.csv?" + Date.now()).then(r => r.text()).then(t => { csv(t).forEach((r, i) => { siteOrder[r.dropbox] = i; }); }).catch(() => {})]).then(([d]) => {
   data = d;
   const stored = load();
   // Keep earlier picks across rescans; only a first visit gets the default picks.
