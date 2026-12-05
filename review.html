@@ -45,6 +45,17 @@ h3{font-size:12px;color:var(--dim);font-weight:500;margin:14px 0 6px;overflow-wr
 .crop img{width:100%;height:100%;object-fit:cover;display:block}
 .crop .dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;background:var(--on);pointer-events:none}
 .cover button.set{background:var(--on);color:#000;border-color:var(--on);font-weight:600}
+.arr{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:18px}
+.ai{position:relative;background:var(--card);border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:grab;user-select:none}
+.ai.cov{border-color:var(--on)}
+.ai.drag{opacity:.35}
+.ai img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#000;pointer-events:none}
+.ai .n{position:absolute;left:5px;top:5px;background:rgba(0,0,0,.7);border-radius:6px;padding:0 6px;font-size:12px}
+.ai .star{position:absolute;top:4px;right:4px;min-height:30px;width:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.55);border:0;font-size:17px;line-height:30px;color:#fff}
+.ai.cov .star{color:var(--on)}
+.ai .mv{display:flex}
+.ai .mv button{flex:1;min-height:30px;padding:0;border-radius:0;border:0;border-top:1px solid var(--line);font-size:15px}
+.ai .vb{position:absolute;left:5px;bottom:36px;background:rgba(0,0,0,.7);border-radius:6px;padding:0 5px;font-size:11px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--on);color:#000;padding:8px 14px;border-radius:10px;font-weight:600;display:none}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.name{display:none}.badge{bottom:6px}}
 </style>
@@ -52,11 +63,16 @@ h3{font-size:12px;color:var(--dim);font-weight:500;margin:14px 0 6px;overflow-wr
 <body>
 <header>
   <h1>Pick album media</h1><span id="total">Loading…</span><span class="spacer"></span>
+  <a href="#arrange" class="btnlink">Arrange</a>
   <a id="tocovers" href="#covers" class="btnlink">Video covers</a>
   <button id="copy" type="button">Copy picks</button>
   <nav id="nav"></nav>
 </header>
 <main id="main"></main>
+<section id="arrange"><h2>Arrange albums</h2>
+  <div class="meta">Drag to reorder, or use ‹ ›. Tap ☆ to make that item the album cover. Saved on this page.</div>
+  <div id="arrlist">Loading…</div>
+</section>
 <section id="covers"><h2>Video covers</h2>
   <div class="meta">Play or scrub each video to the frame you want as its cover, then press Use this frame. The square is the grid crop: click your face in it to center the crop there. Saved on this page.</div>
   <div class="covers" id="coverlist">Loading…</div>
@@ -67,7 +83,7 @@ h3{font-size:12px;color:var(--dim);font-weight:500;margin:14px 0 6px;overflow-wr
 const KEY = "fm-review-v1";
 const TITLES = {
   "det-performative-bildet": "Det performative bildet (Moss 2027)", "rio-art-residency": "Rio Art Residency",
-  "all-and-every": "All & Every (Paris 2024)", "farm-to-face": "Farm-to-Face (UN SDG Awards + UNITE TO ACT)",
+  "all-and-every": "All & Every (Paris 2024)", "farm-to-face": "UNITE TO ACT (Farm-to-Face)",
   "nfc-lisbon-2023": "NFC Lisbon 2023", "artcrush-world-tour": "Artcrush Gallery World Tour",
   "nafas": "Nafas / Dining In", "what-we-eat-who-we-are": "What we eat, who we are",
   "icons-supertrans": "ICONS x SuperTrans", "sxsw-2022": "SXSW 2022", "cadaf-2023": "CADAF 2023",
@@ -187,6 +203,54 @@ fetch("media/manifest.csv?" + Date.now()).then(r => r.text()).then(t => {
   });
   // Start each video at its saved frame so you see the current choice.
   for (const c of box.querySelectorAll(".cover")) { const t = covers[c.dataset.k]; if (t != null) c.querySelector("video").addEventListener("loadedmetadata", e => (e.target.currentTime = t), { once: true }); }
+});
+
+// Arrange: order and cover per album, from media/manifest.csv. Saved as manifest indexes per album.
+const AKEY = "fm-arrange-v1";
+const arrange = (() => { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch { return {}; } })();
+fetch("media/manifest.csv?" + Date.now()).then(r => r.text()).then(t => {
+  const rows = csv(t), box = document.getElementById("arrlist"), byP = {};
+  rows.forEach(r => (byP[r.project] ||= []).push(r));
+  const state = {};
+  for (const [p, list] of Object.entries(byP)) {
+    const a = arrange[p] || {}, n = list.length;
+    const ord = Array.isArray(a.o) && a.o.length === n && a.o.every(i => i < n) ? a.o.slice() : list.map((_, i) => i);
+    const cov = a.c ?? Math.max(0, list.findIndex(r => r.cover === "yes"));
+    state[p] = { o: ord, c: cov };
+  }
+  const store = p => { arrange[p] = state[p]; try { localStorage.setItem(AKEY, JSON.stringify(arrange)); } catch {} };
+  const draw = p => {
+    const g = box.querySelector(`.arr[data-p="${CSS.escape(p)}"]`), list = byP[p], st = state[p];
+    g.innerHTML = st.o.map((ix, pos) => { const r = list[ix]; return `<div class="ai${ix === st.c ? " cov" : ""}" draggable="true" data-ix="${ix}">
+      <img src="https://media.foodmasku.com/projects/${esc(p)}/${esc(r.slug)}-thumb.jpg${r.poster_at || r.trim ? `?v=${esc(`${r.poster_at}-${r.trim}`)}` : ""}" style="object-position:${esc(focus[`${p}/${r.slug}`] || r.focus || "50% 30%")}" alt="">
+      <span class="n">${pos + 1}</span>${r.type === "video" ? `<span class="vb">▶</span>` : ""}
+      <button type="button" class="star" aria-label="Make cover">${ix === st.c ? "★" : "☆"}</button>
+      <div class="mv"><button type="button" data-mv="-1" aria-label="Move earlier">‹</button><button type="button" data-mv="1" aria-label="Move later">›</button></div></div>`; }).join("");
+  };
+  box.innerHTML = Object.keys(byP).map(p => `<h3 style="font-size:16px;color:var(--ink)">${esc(TITLES[p] || p)} · ${byP[p].length}</h3><div class="arr" data-p="${esc(p)}"></div>`).join("");
+  Object.keys(byP).forEach(draw);
+  box.addEventListener("click", e => {
+    const it = e.target.closest(".ai"); if (!it) return;
+    const p = it.parentElement.dataset.p, st = state[p], ix = +it.dataset.ix;
+    if (e.target.closest(".star")) { st.c = ix; store(p); draw(p); toast("Cover saved"); return; }
+    const mv = e.target.closest("[data-mv]"); if (!mv) return;
+    const i = st.o.indexOf(ix), j = i + +mv.dataset.mv; if (j < 0 || j >= st.o.length) return;
+    [st.o[i], st.o[j]] = [st.o[j], st.o[i]]; store(p); draw(p);
+  });
+  let dragged = null;
+  box.addEventListener("dragstart", e => { dragged = e.target.closest(".ai"); if (dragged) { dragged.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; } });
+  box.addEventListener("dragover", e => {
+    const over = e.target.closest(".ai"); if (!dragged || !over || over === dragged || over.parentElement !== dragged.parentElement) return;
+    e.preventDefault();
+    const r = over.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
+    over.parentElement.insertBefore(dragged, after ? over.nextSibling : over);
+  });
+  box.addEventListener("dragend", () => {
+    if (!dragged) return; const g = dragged.parentElement, p = g.dataset.p;
+    dragged.classList.remove("drag"); dragged = null;
+    state[p].o = [...g.querySelectorAll(".ai")].map(el => +el.dataset.ix); store(p); draw(p); toast("Order saved");
+  });
+  window.__arrange = () => state;
 });
 
 fetch("media/candidates.json?" + Date.now()).then(r => r.json()).then(d => {

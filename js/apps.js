@@ -70,7 +70,7 @@ const loadProjects = () => projectsCache ||= (async () => {
       const v = m.poster_at || m.trim ? `?v=${encodeURIComponent(`${m.poster_at || ""}-${m.trim || ""}`)}` : "";
       // focus = where square crops center, as "x% y%" (set on the review page). Default favors the top,
       // where faces usually are in tall frames.
-      return { type: m.type, title: `${p.title} ${n + 1}`, thumb: `${stem}-thumb.jpg${v}`, loop: m.loop === "yes", focus: m.focus || "50% 30%",
+      return { type: m.type, title: `${p.title} ${n + 1}`, cover: m.cover === "yes", thumb: `${stem}-thumb.jpg${v}`, loop: m.loop === "yes", focus: m.focus || "50% 30%",
         src: m.type === "video" ? `${stem}.mp4${m.trim ? v : ""}` : `${stem}.jpg`, poster: m.type === "video" ? `${stem}-poster.jpg${v}` : "" };
     }) : [];
     return { ...p, id: slugify(p.title), showData: show, items };
@@ -127,11 +127,14 @@ window.APPS = [
           </button>`).join("");
       const list = () => {
         if (all.length === 1) return grid(all[0], false);
-        // Two shows can share one album folder (Farm-to-Face): list it once; both still open it from Exhibits.
+        // Two shows can share one album folder (Farm-to-Face): list it once, under the first; both still open it from Exhibits.
         const shown = projAlbums.map((al, i) => [al, i]).filter(([al], i, arr) => arr.findIndex(([b]) => b.project.album === al.project.album) === i);
-        body.innerHTML = `
-          ${projAlbums.length ? `<h2 class="photos-h">Projects</h2><div class="album-grid">${shown.map(([al, i]) => cards([al], i)).join("")}</div>` : ""}
-          ${albums.length ? `<h2 class="photos-h">Albums</h2><div class="album-grid">${cards(albums, projAlbums.length)}</div>` : ""}`;
+        const SECTIONS = [["projects", "Projects"], ["exhibitions", "Exhibitions"], ["residencies", "Residencies"]];
+        const sec = al => (al.project.section || "exhibitions").toLowerCase();
+        body.innerHTML = SECTIONS.map(([key, label]) => {
+          const set = shown.filter(([al]) => sec(al) === key);
+          return set.length ? `<h2 class="photos-h">${label}</h2><div class="album-grid">${set.map(([al, i]) => cards([al], i)).join("")}</div>` : "";
+        }).join("") + (albums.length ? `<h2 class="photos-h">Albums</h2><div class="album-grid">${cards(albums, projAlbums.length)}</div>` : "");
         body.querySelectorAll(".album").forEach(b => (b.onclick = () => grid(all[+b.dataset.a], true)));
         body.scrollTop = 0;
       };

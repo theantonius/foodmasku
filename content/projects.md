@@ -3,6 +3,7 @@
      album: folder on media.foodmasku.com/projects/ (media list comes from media/manifest.csv).
      show: exact title from shows.md; venue, city, dates, work and curator are taken from there.
      year: for series (no show). Order here = order in Photos.
+     section: projects, exhibitions (default) or residencies = heading it sits under in Photos.
      Text under the fields becomes the note at the top of the album. Leave it empty and the note shows only the show details. -->
 
 ## Det performative bildet
@@ -10,6 +11,7 @@ album: det-performative-bildet
 show: Det performative bildet
 
 ## Rio Art Residency
+section: residencies
 album: rio-art-residency
 year: 2024
 
@@ -21,6 +23,7 @@ album: all-and-every
 show: All & Every: Tommy Hollenstein & Foodmasku
 
 ## Season's Eatings
+section: projects
 album: seasons-eatings
 year: 2021–now
 Holiday masks, from the start of foodmasku to now.
@@ -32,6 +35,7 @@ show: CADAF 2023
 show: Uniting for a Food-Secure World (SDG Media Zone, UNGA78)
 
 ## UNITE TO ACT
+section: projects
 album: farm-to-face
 show: UNITE TO ACT Digital Art Exhibition
 
@@ -73,6 +77,7 @@ show: Artcrush x SOMO Taxi-Top Campaign
 show: Instagram "Yours to Make" Campaign
 
 ## 100 Days
+section: projects
 album: 100-days
 year: 2021
 100 masks made during the first 100 days of the Biden–Harris administration. The resulting Hundred Day Mask Challenge became one of KnownOrigin's top-selling primary collections.
