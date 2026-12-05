@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T20:16:42.777Z",
+ "generated": "2026-12-05T20:25:53.109Z",
  "projects": [
   {
    "project": "det-performative-bildet",
@@ -44,6 +44,19 @@
      "thumb": "https://media.foodmasku.com/review/rio-art-residency/8879507a402c6196.jpg",
      "duration": 26,
      "preview": "https://media.foodmasku.com/review/rio-art-residency/8879507a402c6196.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPzCA",
+     "name": "3D5D6346-7951-4728-A3E6-C13704821A88.mp4",
+     "path": "/applephoto2025feb5/originals/3/3D5D6346-7951-4728-A3E6-C13704821A88.mp4",
+     "type": "video",
+     "size": 18771774,
+     "date": "2024-06-21T01:22:29Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/42db6d6c2b101882.jpg",
+     "duration": 23,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/42db6d6c2b101882.mp4",
      "w": 640,
      "h": 1138
     },
@@ -100,6 +113,84 @@
      "h": 1138
     },
     {
+     "id": "id:uI1gB4MIS9oAAAAAAAPypQ",
+     "name": "5536FF8C-10DB-4F6C-A775-60920208D097.mp4",
+     "path": "/applephoto2025feb5/originals/5/5536FF8C-10DB-4F6C-A775-60920208D097.mp4",
+     "type": "video",
+     "size": 10157453,
+     "date": "2024-06-19T23:56:51Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/6c1bbe5ed332bafc.jpg",
+     "duration": 12,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/6c1bbe5ed332bafc.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPufg",
+     "name": "50C76F4C-D8B1-4B6E-8342-466EA3EC5CA2.mp4",
+     "path": "/applephoto2025feb5/originals/5/50C76F4C-D8B1-4B6E-8342-466EA3EC5CA2.mp4",
+     "type": "video",
+     "size": 24920149,
+     "date": "2024-06-23T12:34:44Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/2660a138d5d5e46d.jpg",
+     "duration": 30,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/2660a138d5d5e46d.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPxBg",
+     "name": "61658A86-05A1-4059-814E-5B2681B77A18.mp4",
+     "path": "/applephoto2025feb5/originals/6/61658A86-05A1-4059-814E-5B2681B77A18.mp4",
+     "type": "video",
+     "size": 24189528,
+     "date": "2024-06-18T20:20:09Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/d7c4c0b2b4ce2bb9.jpg",
+     "duration": 29,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/d7c4c0b2b4ce2bb9.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPw9g",
+     "name": "6F9433FC-9B00-4344-90B4-699C10934067.mp4",
+     "path": "/applephoto2025feb5/originals/6/6F9433FC-9B00-4344-90B4-699C10934067.mp4",
+     "type": "video",
+     "size": 28192092,
+     "date": "2024-06-19T11:53:03Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/d14912d10d058725.jpg",
+     "duration": 34,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/d14912d10d058725.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPwiQ",
+     "name": "6B810F08-4B3C-474B-AE1A-FE81A1FB7EE0.mp4",
+     "path": "/applephoto2025feb5/originals/6/6B810F08-4B3C-474B-AE1A-FE81A1FB7EE0.mp4",
+     "type": "video",
+     "size": 18600217,
+     "date": "2024-06-19T16:59:32Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/46ea50aac012c1eb.jpg",
+     "duration": 23,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/46ea50aac012c1eb.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPovA",
+     "name": "7C336041-341B-4AAD-9087-55F6EE108BF0.mp4",
+     "path": "/applephoto2025feb5/originals/7/7C336041-341B-4AAD-9087-55F6EE108BF0.mp4",
+     "type": "video",
+     "size": 11898532,
+     "date": "2024-06-19T23:58:14Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/a07d1edf4ac2fec5.jpg",
+     "duration": 12,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/a07d1edf4ac2fec5.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
      "id": "id:uI1gB4MIS9oAAAAAAAPoCQ",
      "name": "76EC9063-D0C6-4762-92AC-53ECFA3615F2.mov",
      "path": "/applephoto2025feb5/originals/7/76EC9063-D0C6-4762-92AC-53ECFA3615F2.mov",
@@ -109,6 +200,45 @@
      "thumb": "https://media.foodmasku.com/review/rio-art-residency/2c691ebbaf09ae79.jpg",
      "duration": 37,
      "preview": "https://media.foodmasku.com/review/rio-art-residency/2c691ebbaf09ae79.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPv-w",
+     "name": "8CB00631-3C8F-42A6-805A-C0D8AAE8152D.mp4",
+     "path": "/applephoto2025feb5/originals/8/8CB00631-3C8F-42A6-805A-C0D8AAE8152D.mp4",
+     "type": "video",
+     "size": 24317055,
+     "date": "2024-06-21T23:01:43Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/1bc51541517876fe.jpg",
+     "duration": 29,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/1bc51541517876fe.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAP05g",
+     "name": "9B3B06FF-80F6-4F7D-9930-709C09CE0F77.mp4",
+     "path": "/applephoto2025feb5/originals/9/9B3B06FF-80F6-4F7D-9930-709C09CE0F77.mp4",
+     "type": "video",
+     "size": 19520762,
+     "date": "2024-06-20T12:26:35Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/5fe2a4bd222be833.jpg",
+     "duration": 24,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/5fe2a4bd222be833.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAP1MA",
+     "name": "9DAE9C7E-D61B-44F9-9F18-852A428460BF.mp4",
+     "path": "/applephoto2025feb5/originals/9/9DAE9C7E-D61B-44F9-9F18-852A428460BF.mp4",
+     "type": "video",
+     "size": 22081789,
+     "date": "2024-06-21T15:14:15Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/92722d6355d87fba.jpg",
+     "duration": 27,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/92722d6355d87fba.mp4",
      "w": 640,
      "h": 1138
     },
@@ -135,6 +265,32 @@
      "thumb": "https://media.foodmasku.com/review/rio-art-residency/1db0c69aa985eca7.jpg",
      "duration": 26,
      "preview": "https://media.foodmasku.com/review/rio-art-residency/1db0c69aa985eca7.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPtFw",
+     "name": "C8033B81-4A6A-401D-BACB-8F544AF90360.mp4",
+     "path": "/applephoto2025feb5/originals/C/C8033B81-4A6A-401D-BACB-8F544AF90360.mp4",
+     "type": "video",
+     "size": 14148197,
+     "date": "2024-06-22T20:01:32Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/2971565cfe02ca76.jpg",
+     "duration": 17,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/2971565cfe02ca76.mp4",
+     "w": 640,
+     "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAP0fA",
+     "name": "DF98AB69-F215-40E7-9D00-874263D468F8.mp4",
+     "path": "/applephoto2025feb5/originals/D/DF98AB69-F215-40E7-9D00-874263D468F8.mp4",
+     "type": "video",
+     "size": 35824179,
+     "date": "2024-06-22T15:27:04Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/cec7d2bf6c247c36.jpg",
+     "duration": 44,
+     "preview": "https://media.foodmasku.com/review/rio-art-residency/cec7d2bf6c247c36.mp4",
      "w": 640,
      "h": 1138
     },
@@ -417,7 +573,7 @@
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPB7g",
      "name": "43.FOODMASKU FINALE.mov",
-     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m\u00b2/43.FOODMASKU FINALE.mov",
+     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m²/43.FOODMASKU FINALE.mov",
      "type": "video",
      "size": 25087088,
      "date": "2024-04-26T20:08:15Z",
@@ -429,7 +585,7 @@
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPB-g",
      "name": "Artcrush_2m2_62.jpg",
-     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m\u00b2/Artcrush_2m2_62.jpg",
+     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m²/Artcrush_2m2_62.jpg",
      "type": "photo",
      "size": 12307766,
      "date": "2024-04-26T20:08:15Z",
