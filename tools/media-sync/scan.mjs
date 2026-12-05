@@ -78,10 +78,17 @@ async function thumb(id) {
   return Buffer.from(await r.arrayBuffer());
 }
 async function videoPoster(id) {
+  // The temporary link grants access to the original: never let it reach the (public) log.
   const { link } = await api("files/get_temporary_link", { path: id });
   const out = path.join(os.tmpdir(), "poster.jpg");
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", "1", "-i", link, "-frames:v", "1", "-vf", "scale=640:-2", out], { timeout: 120000 });
-  const dur = parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", link], { timeout: 60000 }).toString()) || 0;
+  const run = (cmd, args, timeout) => {
+    try { return execFileSync(cmd, args, { timeout, stdio: ["ignore", "pipe", "pipe"] }); }
+    catch (e) { throw new Error(`${cmd} failed (${String(e.stderr || "").replace(/https?:\/\/\S+/g, "[link]").trim().split("\n").pop() || "no output"})`); }
+  };
+  // Grab at 1s; very short clips fall back to the first frame.
+  try { run("ffmpeg", ["-y", "-loglevel", "error", "-ss", "1", "-i", link, "-frames:v", "1", "-vf", "scale=640:-2", out], 120000); }
+  catch { run("ffmpeg", ["-y", "-loglevel", "error", "-i", link, "-frames:v", "1", "-vf", "scale=640:-2", out], 120000); }
+  const dur = parseFloat(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", link], 60000).toString()) || 0;
   return { buf: fs.readFileSync(out), dur };
 }
 
