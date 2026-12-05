@@ -119,7 +119,11 @@ function render() {
   const main = document.getElementById("main"), nav = document.getElementById("nav");
   main.innerHTML = data.projects.map(pr => {
     const groups = {};
-    for (const it of pr.items) (groups[it.path.slice(0, it.path.lastIndexOf("/"))] ||= []).push(it);
+    // Photos-library exports sit in random 0-F subfolders: group those by capture day (Rio time), oldest first.
+    const lib = it => /\/originals\/[0-9A-F]\//.test(it.path) && it.date;
+    const day = it => new Date(new Date(it.date).getTime() - 3 * 3600e3).toISOString().slice(0, 10);
+    for (const it of pr.items) (groups[lib(it) ? `Photos library · ${day(it)}` : it.path.slice(0, it.path.lastIndexOf("/"))] ||= []).push(it);
+    for (const g of Object.values(groups)) g.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
     return `<section id="${esc(pr.project)}"><h2>${esc(TITLES[pr.project] || pr.project)}</h2>
       <div class="meta"><span data-count="${esc(pr.project)}"></span>
       <button type="button" data-all="${esc(pr.project)}">Tick all</button><button type="button" data-none="${esc(pr.project)}">Clear</button></div>

@@ -1,5 +1,6 @@
 // Scan mapped Dropbox folders -> review thumbnails in R2 + media/candidates.json.
-// Reads media/scan.csv (project,folder,match,skip). No originals are downloaded for photos:
+// Reads media/scan.csv (project,folder,match,skip,after,before,kind). after/before: capture-date range
+// (Dropbox client_modified, ISO). kind: video or photo to keep only that type. No originals are downloaded for photos:
 // thumbnails come from Dropbox's thumbnail API. Videos get a poster grabbed from the first
 // seconds via a temporary link (ffmpeg reads only what it needs).
 //
@@ -104,7 +105,9 @@ for (const r of rows) {
   try { files = await listAll(r.folder); }
   catch (e) { console.error(`LIST FAIL ${r.project} ${r.folder}: ${e.message}`); fails++; continue; }
   files = files.filter(f => (IMG.test(f.name) || VID.test(f.name)) && !JUNK.test(f.path_display)
-    && (!match || match.test(f.path_display)) && (!skip || !skip.test(f.path_display)));
+    && (!match || match.test(f.path_display)) && (!skip || !skip.test(f.path_display))
+    && (!r.after || f.client_modified >= r.after) && (!r.before || f.client_modified < r.before)
+    && (!r.kind || (r.kind === "video" ? VID : IMG).test(f.name)));
   console.log(`${r.project}: ${r.folder} -> ${files.length} files`);
   const list = projects.get(r.project) || [];
   for (const f of files) {
@@ -139,6 +142,8 @@ const merged = prev.map(p => {
   return { project: p.project, items: [...byId.values()] };
 });
 for (const [project, items] of projects) merged.push({ project, items });
-for (const p of merged) p.items.sort((a, b) => a.path.localeCompare(b.path));
+// Within a folder, oldest first (camera exports have random names, so date is the useful order).
+const dir = x => x.path.slice(0, x.path.lastIndexOf("/"));
+for (const p of merged) p.items.sort((a, b) => dir(a).localeCompare(dir(b)) || (a.date || "").localeCompare(b.date || "") || a.path.localeCompare(b.path));
 fs.writeFileSync(outFile, JSON.stringify({ generated: new Date().toISOString(), projects: merged }, null, 1));
 console.log(`thumbnails ${n}, failures ${fails}, wrote ${outFile}`);

@@ -1,3 +1,2 @@
-project,folder,match,skip
-rio-art-residency,/foodmasku_2024/06_june/foodmasku_RioResidency,,
-rio-art-residency,/foodmasku_2024/07_july/rio in nyc,,
+project,folder,match,skip,after,before,kind
+rio-art-residency,/applephoto2025feb5/originals,,,2024-06-17T00:00:00Z,2024-06-29T03:00:00Z,video
