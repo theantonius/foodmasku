@@ -16,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
 import sharp from "sharp";
-import { S3Client, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, HeadObjectCommand, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 
 const env = (k, d) => process.env[k] || d || (() => { throw new Error(`missing env ${k}`); })();
 const BUCKET = env("R2_BUCKET", "foodmasku-media");
@@ -26,6 +26,7 @@ const MANIFEST = process.argv[2] || "media/manifest.csv";
 
 const PHOTO_MAX = 2400;
 const VIDEO_SHORT_SIDE = 1080;
+const THUMB = 480; // grid thumbnails: <base>-thumb.jpg, square-cropped by CSS, so keep the short side >= 480
 
 const s3 = new S3Client({
   region: "auto",
@@ -92,6 +93,17 @@ async function put(key, file, type) {
   }));
 }
 
+async function getObject(key) {
+  const r = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+  return Buffer.from(await r.Body.transformToByteArray());
+}
+
+async function thumbFrom(input, outFile) {
+  await sharp(input, { failOn: "none" }).rotate()
+    .resize(THUMB, THUMB, { fit: "outside", withoutEnlargement: true })
+    .jpeg({ quality: 78, mozjpeg: true }).toFile(outFile);
+}
+
 async function photo(srcFile, outFile) {
   await sharp(srcFile, { failOn: "none" })
     .rotate() // apply EXIF orientation before metadata is dropped
@@ -123,7 +135,18 @@ for (const r of rows) {
   const base = `projects/${r.project}/${r.slug}`;
   const isVideo = r.type === "video";
   const key = isVideo ? `${base}.mp4` : `${base}.jpg`;
-  if (!FORCE && await exists(key)) { skipped++; continue; }
+  const thumbKey = `${base}-thumb.jpg`;
+  if (!FORCE && await exists(key)) {
+    if (await exists(thumbKey)) { skipped++; continue; }
+    // Older upload without a thumbnail: make one from the copy already in R2.
+    try {
+      const t = path.join(tmp, "thumb.jpg");
+      await thumbFrom(await getObject(isVideo ? `${base}-poster.jpg` : key), t);
+      await put(thumbKey, t, "image/jpeg");
+      console.log(`thumb ${thumbKey}`); done++;
+    } catch (e) { failed++; console.error(`FAIL thumb ${r.project}/${r.slug}: ${e.message}`); }
+    continue;
+  }
   const src = path.join(tmp, "src" + (path.extname(r.dropbox_name || "") || (isVideo ? ".mov" : ".jpg")));
   try {
     await download(token, r.dropbox, src);
@@ -132,6 +155,7 @@ for (const r of rows) {
       const { dur, raw } = video(src, out, poster);
       await photo(raw, poster);
       await put(`${base}-poster.jpg`, poster, "image/jpeg");
+      const t = path.join(tmp, "thumb.jpg"); await thumbFrom(poster, t); await put(thumbKey, t, "image/jpeg");
       await put(key, out, "video/mp4");
       console.log(`video ${key} ${dur.toFixed(1)}s ${(fs.statSync(out).size / 1e6).toFixed(1)}MB`);
     } else {
@@ -140,6 +164,7 @@ for (const r of rows) {
       const m = await sharp(out).metadata();
       if (Math.max(m.width, m.height) > PHOTO_MAX) throw new Error("size cap check failed");
       await put(key, out, "image/jpeg");
+      const t = path.join(tmp, "thumb.jpg"); await thumbFrom(out, t); await put(thumbKey, t, "image/jpeg");
       console.log(`photo ${key} ${m.width}x${m.height} ${(fs.statSync(out).size / 1e3).toFixed(0)}KB`);
     }
     done++;

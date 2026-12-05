@@ -3,7 +3,7 @@ name: Media sync (Dropbox to R2)
 on:
   push:
     branches: [main]
-    paths: ["media/manifest.csv"]
+    paths: ["media/manifest.csv", "tools/media-sync/sync.mjs"]
   workflow_dispatch:
     inputs:
       only:
