@@ -142,7 +142,7 @@ function render() {
       <div class="meta"><span data-count="${esc(pr.project)}"></span>
       <button type="button" data-all="${esc(pr.project)}">Tick all</button><button type="button" data-none="${esc(pr.project)}">Clear</button>
       ${pr.items.some(i => hidden.includes(i.id)) ? `<button type="button" data-showhid>${showHidden ? "Hide hidden" : `Show hidden (${pr.items.filter(i => hidden.includes(i.id)).length})`}</button>` : ""}</div>
-      ${Object.entries(groups).sort(([a], [b]) => a.startsWith("Photos library") && b.startsWith("Photos library") ? a.localeCompare(b) : 0).map(([dir, items]) => (items = items.filter(it => showHidden || !hidden.includes(it.id))).length ? `<h3>${esc(dir)}</h3><div class="grid">${items.map(it => `
+      ${Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([dir, items]) => (items = items.filter(it => showHidden || !hidden.includes(it.id))).length ? `<h3>${esc(dir)}</h3><div class="grid">${items.map(it => `
         <label class="item${picks[it.id] ? " on" : ""}${hidden.includes(it.id) ? " hid" : ""}" data-id="${esc(it.id)}" data-p="${esc(pr.project)}" title="${esc(it.path)}">
           <input type="checkbox"${picks[it.id] ? " checked" : ""}>
           ${it.thumb ? `<img loading="lazy" src="${esc(it.thumb)}" alt="${esc(it.name)}">` : `<div class="no">No preview<br>${esc(it.name)}</div>`}
