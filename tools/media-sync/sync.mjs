@@ -81,17 +81,19 @@ async function download(token, src, dest) {
   await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(dest));
 }
 
-async function exists(key) {
-  try { await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key })); return true; }
-  catch (e) { if (e.$metadata?.httpStatusCode === 404 || e.name === "NotFound") return false; throw e; }
+async function head(key) {
+  try { return await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key })); }
+  catch (e) { if (e.$metadata?.httpStatusCode === 404 || e.name === "NotFound") return null; throw e; }
 }
+const exists = async key => !!(await head(key));
 
-async function put(key, file, type) {
+// Covers and trims can change, so those files are cached briefly; everything else is immutable.
+async function put(key, file, type, meta = {}, cache = "public, max-age=31536000, immutable") {
   await s3.send(new PutObjectCommand({
-    Bucket: BUCKET, Key: key, Body: fs.readFileSync(file), ContentType: type,
-    CacheControl: "public, max-age=31536000, immutable",
+    Bucket: BUCKET, Key: key, Body: fs.readFileSync(file), ContentType: type, Metadata: meta, CacheControl: cache,
   }));
 }
+const SHORT = "public, max-age=300";
 
 async function getObject(key) {
   const r = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
@@ -112,16 +114,24 @@ async function photo(srcFile, outFile) {
     .toFile(outFile); // sharp drops EXIF/GPS unless withMetadata() is called
 }
 
-function video(srcFile, outFile, posterFile) {
+// trim "a-b" in seconds (e.g. "0-21") keeps only that part.
+const trimArgs = t => { const m = (t || "").match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/); return m ? ["-ss", m[1], "-to", m[2]] : []; };
+
+function grabFrame(input, at, out) {
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(at), "-i", input, "-frames:v", "1", "-q:v", "2", out],
+    { stdio: ["ignore", "ignore", "pipe"] });
+}
+
+function video(srcFile, outFile, posterFile, trim, posterAt) {
   const s = VIDEO_SHORT_SIDE;
   const scale = `scale='if(gt(iw,ih),-2,min(${s},iw))':'if(gt(iw,ih),min(${s},ih),-2)'`;
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", srcFile,
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...trimArgs(trim), "-i", srcFile,
     "-vf", scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "5M", "-bufsize", "10M",
     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-map_metadata", "-1", "-movflags", "+faststart", outFile]);
   const dur = parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", outFile]).toString()) || 0;
-  const at = Math.min(1, dur / 2).toFixed(2);
+  const at = posterAt !== "" && posterAt != null ? Math.min(+posterAt, Math.max(0, dur - 0.1)) : Math.min(1, dur / 2);
   const raw = posterFile + ".raw.jpg";
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", at, "-i", outFile, "-frames:v", "1", "-q:v", "2", raw]);
+  grabFrame(outFile, at.toFixed(2), raw);
   return { dur, raw };
 }
 
@@ -136,7 +146,29 @@ for (const r of rows) {
   const isVideo = r.type === "video";
   const key = isVideo ? `${base}.mp4` : `${base}.jpg`;
   const thumbKey = `${base}-thumb.jpg`;
-  if (!FORCE && await exists(key)) {
+  const trim = isVideo ? (r.trim || "") : "", posterAt = isVideo ? (r.poster_at || "") : "";
+  const cur = FORCE ? null : await head(key);
+  // A different trim means the video itself must be re-made from the original.
+  const needVideo = !cur || (isVideo && (cur.Metadata?.trim || "") !== trim);
+  if (!needVideo && isVideo) {
+    const poster = await head(`${base}-poster.jpg`);
+    if ((poster?.Metadata?.["poster-at"] || "") !== posterAt) {
+      // New cover frame: grab it from the copy already on R2, no Dropbox download.
+      try {
+        const raw = path.join(tmp, "frame.jpg"), p = path.join(tmp, "poster.jpg"), t = path.join(tmp, "thumb.jpg");
+        const mp4 = path.join(tmp, "copy.mp4");
+        await pipeline(Readable.from((await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }))).Body), fs.createWriteStream(mp4));
+        grabFrame(mp4, posterAt || "1", raw);
+        await photo(raw, p); await thumbFrom(p, t);
+        await put(`${base}-poster.jpg`, p, "image/jpeg", { "poster-at": posterAt }, SHORT);
+        await put(thumbKey, t, "image/jpeg", {}, SHORT);
+        console.log(`cover ${base} at ${posterAt || "default"}s`); done++;
+      } catch (e) { failed++; console.error(`FAIL cover ${r.project}/${r.slug}: ${String(e.stderr || e.message).replace(/https?:\/\/\S+/g, "[url]").trim().split("\n").pop()}`); }
+      finally { for (const f of fs.readdirSync(tmp)) fs.rmSync(path.join(tmp, f), { force: true }); }
+      continue;
+    }
+  }
+  if (!needVideo) {
     if (await exists(thumbKey)) { skipped++; continue; }
     // Older upload without a thumbnail: make one from the copy already in R2.
     try {
@@ -152,11 +184,11 @@ for (const r of rows) {
     await download(token, r.dropbox, src);
     if (isVideo) {
       const out = path.join(tmp, "out.mp4"), poster = path.join(tmp, "poster.jpg");
-      const { dur, raw } = video(src, out, poster);
+      const { dur, raw } = video(src, out, poster, trim, posterAt);
       await photo(raw, poster);
-      await put(`${base}-poster.jpg`, poster, "image/jpeg");
-      const t = path.join(tmp, "thumb.jpg"); await thumbFrom(poster, t); await put(thumbKey, t, "image/jpeg");
-      await put(key, out, "video/mp4");
+      await put(`${base}-poster.jpg`, poster, "image/jpeg", { "poster-at": posterAt }, SHORT);
+      const t = path.join(tmp, "thumb.jpg"); await thumbFrom(poster, t); await put(thumbKey, t, "image/jpeg", {}, SHORT);
+      await put(key, out, "video/mp4", { trim }, trim ? SHORT : undefined);
       console.log(`video ${key} ${dur.toFixed(1)}s ${(fs.statSync(out).size / 1e6).toFixed(1)}MB`);
     } else {
       const out = path.join(tmp, "out.jpg");

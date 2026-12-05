@@ -66,8 +66,10 @@ const loadProjects = () => projectsCache ||= (async () => {
     const items = p.album ? manifest.filter(m => m.project === p.album).map((m, n) => {
       const stem = `${base}projects/${m.project}/${m.slug}`;
       // File names are camera/export names, so label media by project instead.
-      return { type: m.type, title: `${p.title} ${n + 1}`, thumb: `${stem}-thumb.jpg`,
-        src: m.type === "video" ? `${stem}.mp4` : `${stem}.jpg`, poster: m.type === "video" ? `${stem}-poster.jpg` : "" };
+      // ?v= changes when a cover or trim changes, so browsers drop their cached copy.
+      const v = m.poster_at || m.trim ? `?v=${encodeURIComponent(`${m.poster_at || ""}-${m.trim || ""}`)}` : "";
+      return { type: m.type, title: `${p.title} ${n + 1}`, thumb: `${stem}-thumb.jpg${v}`, loop: m.loop === "yes",
+        src: m.type === "video" ? `${stem}.mp4${m.trim ? v : ""}` : `${stem}.jpg`, poster: m.type === "video" ? `${stem}-poster.jpg${v}` : "" };
     }) : [];
     return { ...p, id: slugify(p.title), showData: show, items };
   });
@@ -145,7 +147,9 @@ window.APPS = [
       const view = (al, i, back) => {
         const items = al.items, p = items[i], first = al.project ? -1 : 0;
         const stage = i < 0 ? `<div class="pv-note">${noteHTML(al.project, true)}</div>`
-          : p.type === "video" ? `<video class="pv-video" src="${esc(p.src)}" poster="${esc(p.poster)}" controls playsinline preload="metadata"></video>`
+          : p.type === "video" ? (p.loop
+            ? `<video class="pv-video" src="${esc(p.src)}" poster="${esc(p.poster)}" autoplay muted loop playsinline></video>`
+            : `<video class="pv-video" src="${esc(p.src)}" poster="${esc(p.poster)}" controls playsinline preload="metadata"></video>`)
           : img(p, 1200);
         body.innerHTML = `
           <div class="photo-view">

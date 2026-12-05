@@ -35,6 +35,13 @@ h3{font-size:12px;color:var(--dim);font-weight:500;margin:14px 0 6px;overflow-wr
 .item.on .tick::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .badge{position:absolute;left:6px;bottom:30px;background:rgba(0,0,0,.7);border-radius:6px;padding:1px 6px;font-size:12px}
 .name{font-size:11px;color:var(--dim);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btnlink{color:var(--ink);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.cover{background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.cover video{width:100%;max-height:420px;background:#000;border-radius:8px}
+.cover .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.cover .row b{color:var(--ink);font-weight:600}
+.cover button.set{background:var(--on);color:#000;border-color:var(--on);font-weight:600}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--on);color:#000;padding:8px 14px;border-radius:10px;font-weight:600;display:none}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.name{display:none}.badge{bottom:6px}}
 </style>
@@ -42,16 +49,21 @@ h3{font-size:12px;color:var(--dim);font-weight:500;margin:14px 0 6px;overflow-wr
 <body>
 <header>
   <h1>Pick album media</h1><span id="total">Loading…</span><span class="spacer"></span>
+  <a id="tocovers" href="#covers" class="btnlink">Video covers</a>
   <button id="copy" type="button">Copy picks</button>
   <nav id="nav"></nav>
 </header>
 <main id="main"></main>
+<section id="covers"><h2>Video covers</h2>
+  <div class="meta">Play or scrub each video to the frame you want as its cover, then press Use this frame. Saved on this page.</div>
+  <div class="covers" id="coverlist">Loading…</div>
+</section>
 <div id="toast" role="status"></div>
 <script>
 {
 const KEY = "fm-review-v1";
 const TITLES = {
-  "det-performative-bildet": "Det performative bildet (Moss 2027)", "nfc-summit-2025": "NFC Summit 2025",
+  "det-performative-bildet": "Det performative bildet (Moss 2027)", "rio-art-residency": "Rio Art Residency",
   "all-and-every": "All & Every (Paris 2024)", "farm-to-face": "Farm-to-Face (UN SDG Awards + UNITE TO ACT)",
   "nfc-lisbon-2023": "NFC Lisbon 2023", "artcrush-world-tour": "Artcrush Gallery World Tour",
   "nafas": "Nafas / Dining In", "what-we-eat-who-we-are": "What we eat, who we are",
@@ -130,6 +142,32 @@ document.getElementById("main").addEventListener("click", e => {
 document.getElementById("copy").addEventListener("click", async () => {
   const out = data.projects.map(pr => ({ project: pr.project, ids: pr.items.filter(i => picks[i.id]).map(i => i.id) }));
   try { await navigator.clipboard.writeText(JSON.stringify(out)); toast("Picks copied"); } catch { toast("Copy blocked: picks are saved on this page"); }
+});
+
+// Video covers: one entry per video already copied to R2 (media/manifest.csv).
+const CKEY = "fm-covers-v1";
+const covers = (() => { try { return JSON.parse(localStorage.getItem(CKEY)) || {}; } catch { return {}; } })();
+const csv = t => { const rows = t.trim().split(/\r?\n/).map(l => { const o = [], re = /("([^"]|"")*"|[^,]*)(,|$)/g; let m; while ((m = re.exec(l)) && m[0] !== "") { o.push(m[1].replace(/^"|"$/g, "").replace(/""/g, '"')); if (!m[3]) break; } return o; }); const [h, ...b] = rows; return b.map(r => Object.fromEntries(h.map((k, i) => [k, r[i] || ""]))); };
+const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+fetch("media/manifest.csv?" + Date.now()).then(r => r.text()).then(t => {
+  const vids = csv(t).filter(r => r.type === "video");
+  const box = document.getElementById("coverlist");
+  box.innerHTML = vids.map(v => {
+    const k = `${v.project}/${v.slug}`, saved = covers[k] ?? (v.poster_at || "");
+    return `<div class="cover" data-k="${esc(k)}">
+      <div class="row"><b>${esc(TITLES[v.project] || v.project)}</b> · ${esc(v.title)}</div>
+      <video src="https://media.foodmasku.com/projects/${esc(k)}.mp4" controls playsinline muted preload="metadata"></video>
+      <div class="row"><button type="button" class="set">Use this frame</button><span class="cur">${saved !== "" ? `Cover at ${fmt(+saved)}` : "Default cover (1s)"}</span></div>
+    </div>`;
+  }).join("") || "No videos yet.";
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".set"); if (!b) return;
+    const c = b.closest(".cover"), v = c.querySelector("video"), t = Math.round(v.currentTime * 10) / 10;
+    covers[c.dataset.k] = t; try { localStorage.setItem(CKEY, JSON.stringify(covers)); } catch {}
+    c.querySelector(".cur").textContent = `Cover at ${fmt(t)}`; toast("Cover saved");
+  });
+  // Start each video at its saved frame so you see the current choice.
+  for (const c of box.querySelectorAll(".cover")) { const t = covers[c.dataset.k]; if (t != null) c.querySelector("video").addEventListener("loadedmetadata", e => (e.target.currentTime = t), { once: true }); }
 });
 
 fetch("media/candidates.json?" + Date.now()).then(r => r.json()).then(d => {

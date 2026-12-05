@@ -43,218 +43,8 @@
    ]
   },
   {
-   "project": "nfc-summit-2025",
+   "project": "rio-art-residency",
    "items": [
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd6Q",
-     "name": "2025-06-04 10.27.15.mov",
-     "path": "/Camera Uploads/2025-06-04 10.27.15.mov",
-     "type": "video",
-     "size": 2137586,
-     "date": "2025-06-04T14:27:15Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/f188abba95f8940e.jpg",
-     "duration": 2,
-     "w": 640,
-     "h": 1138
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd5Q",
-     "name": "2025-06-04 10.27.28.jpg",
-     "path": "/Camera Uploads/2025-06-04 10.27.28.jpg",
-     "type": "photo",
-     "size": 4455157,
-     "date": "2025-06-04T14:27:28Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/05d8346c88bff715.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd6g",
-     "name": "2025-06-04 10.42.43.jpg",
-     "path": "/Camera Uploads/2025-06-04 10.42.43.jpg",
-     "type": "photo",
-     "size": 3502112,
-     "date": "2025-06-04T14:42:43Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/23f4dfa926880c37.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd5A",
-     "name": "2025-06-04 10.42.59.jpg",
-     "path": "/Camera Uploads/2025-06-04 10.42.59.jpg",
-     "type": "photo",
-     "size": 5788157,
-     "date": "2025-06-04T14:42:59Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/dfce76695a929f50.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd2w",
-     "name": "2025-06-04 10.55.10.jpg",
-     "path": "/Camera Uploads/2025-06-04 10.55.10.jpg",
-     "type": "photo",
-     "size": 6238543,
-     "date": "2025-06-04T14:55:10Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/2d2b8a09bbf87506.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd7Q",
-     "name": "2025-06-04 12.47.46.jpg",
-     "path": "/Camera Uploads/2025-06-04 12.47.46.jpg",
-     "type": "photo",
-     "size": 5241618,
-     "date": "2025-06-04T16:47:46Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/3c777d9499c5234a.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd3Q",
-     "name": "2025-06-05 10.37.32.jpg",
-     "path": "/Camera Uploads/2025-06-05 10.37.32.jpg",
-     "type": "photo",
-     "size": 7550836,
-     "date": "2025-06-05T14:37:32Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/db326c9550a27760.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd3A",
-     "name": "2025-06-05 10.37.54.jpg",
-     "path": "/Camera Uploads/2025-06-05 10.37.54.jpg",
-     "type": "photo",
-     "size": 7679151,
-     "date": "2025-06-05T14:37:54Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/16e453b56de76082.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd4g",
-     "name": "2025-06-05 11.01.54.jpg",
-     "path": "/Camera Uploads/2025-06-05 11.01.54.jpg",
-     "type": "photo",
-     "size": 6443742,
-     "date": "2025-06-05T15:01:54Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/10e733208a12d9e7.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd4w",
-     "name": "2025-06-05 16.29.15.jpg",
-     "path": "/Camera Uploads/2025-06-05 16.29.15.jpg",
-     "type": "photo",
-     "size": 6138168,
-     "date": "2025-06-05T20:29:15Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/1fcd590f4044f126.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd4Q",
-     "name": "2025-06-05 16.29.33.jpg",
-     "path": "/Camera Uploads/2025-06-05 16.29.33.jpg",
-     "type": "photo",
-     "size": 5199078,
-     "date": "2025-06-05T20:29:33Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/715cdce0da8338d1.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd3g",
-     "name": "2025-06-05 17.52.12.jpg",
-     "path": "/Camera Uploads/2025-06-05 17.52.12.jpg",
-     "type": "photo",
-     "size": 5785963,
-     "date": "2025-06-05T21:52:12Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/0db81705a8569979.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd2A",
-     "name": "2025-06-05 18.02.26.jpg",
-     "path": "/Camera Uploads/2025-06-05 18.02.26.jpg",
-     "type": "photo",
-     "size": 5926244,
-     "date": "2025-06-05T22:02:26Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/4ab0e9651fb88461.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd3w",
-     "name": "2025-06-05 18.02.38.jpg",
-     "path": "/Camera Uploads/2025-06-05 18.02.38.jpg",
-     "type": "photo",
-     "size": 6200194,
-     "date": "2025-06-05T22:02:38Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/8ec1c20a621b0e1d.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd2g",
-     "name": "2025-06-05 18.04.53.jpg",
-     "path": "/Camera Uploads/2025-06-05 18.04.53.jpg",
-     "type": "photo",
-     "size": 5817772,
-     "date": "2025-06-05T22:04:53Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/6fca7176fba5fa2a.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd4A",
-     "name": "2025-06-05 18.04.58.jpg",
-     "path": "/Camera Uploads/2025-06-05 18.04.58.jpg",
-     "type": "photo",
-     "size": 5712654,
-     "date": "2025-06-05T22:04:58Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/b3641fb4618cb93e.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd1g",
-     "name": "2025-06-05 19.33.17.jpg",
-     "path": "/Camera Uploads/2025-06-05 19.33.17.jpg",
-     "type": "photo",
-     "size": 5721959,
-     "date": "2025-06-05T23:33:17Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/2b99c1d7d0098d46.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd1w",
-     "name": "2025-06-05 19.41.05.jpg",
-     "path": "/Camera Uploads/2025-06-05 19.41.05.jpg",
-     "type": "photo",
-     "size": 6053413,
-     "date": "2025-06-05T23:41:05Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/a33bf795abdd3804.jpg",
-     "w": 480,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAARd1Q",
-     "name": "2025-06-05 21.06.36.jpg",
-     "path": "/Camera Uploads/2025-06-05 21.06.36.jpg",
-     "type": "photo",
-     "size": 6253548,
-     "date": "2025-06-06T01:06:36Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/2984d5762380646b.jpg",
-     "w": 480,
-     "h": 640
-    },
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPLag",
      "name": "foodmasku_throwsoup_1.jpg",
@@ -697,8 +487,8 @@
     },
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPNig",
-     "name": "Rise： The Artist Within [449538589].mp4",
-     "path": "/foodmasku_2024/07_july/Paris/interviews/interviews_tommy_foodmasku/Rise： The Artist Within [449538589].mp4",
+     "name": "Rise\uff1a The Artist Within [449538589].mp4",
+     "path": "/foodmasku_2024/07_july/Paris/interviews/interviews_tommy_foodmasku/Rise\uff1a The Artist Within [449538589].mp4",
      "type": "video",
      "size": 60456664,
      "date": "2024-07-16T16:00:49Z",
@@ -3333,7 +3123,7 @@
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPB7g",
      "name": "43.FOODMASKU FINALE.mov",
-     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m²/43.FOODMASKU FINALE.mov",
+     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m\u00b2/43.FOODMASKU FINALE.mov",
      "type": "video",
      "size": 25087088,
      "date": "2024-04-26T20:08:15Z",
@@ -3345,7 +3135,7 @@
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPB-g",
      "name": "Artcrush_2m2_62.jpg",
-     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m²/Artcrush_2m2_62.jpg",
+     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m\u00b2/Artcrush_2m2_62.jpg",
      "type": "photo",
      "size": 12307766,
      "date": "2024-04-26T20:08:15Z",

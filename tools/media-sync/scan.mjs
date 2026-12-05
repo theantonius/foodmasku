@@ -126,7 +126,19 @@ for (const r of rows) {
   projects.set(r.project, list);
 }
 
+// Merge into the existing list: scan.csv only names the folders to (re)scan now.
+// A project scanned now keeps its earlier items (from other folders) and gains the new ones.
 const outFile = "media/candidates.json";
-fs.writeFileSync(outFile, JSON.stringify({ generated: new Date().toISOString(),
-  projects: [...projects].map(([project, items]) => ({ project, items: items.sort((a, b) => a.path.localeCompare(b.path)) })) }, null, 1));
+const prev = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, "utf8")).projects : [];
+const merged = prev.map(p => {
+  const fresh = projects.get(p.project);
+  if (!fresh) return p;
+  projects.delete(p.project);
+  const byId = new Map(p.items.map(i => [i.id, i]));
+  for (const i of fresh) byId.set(i.id, i);
+  return { project: p.project, items: [...byId.values()] };
+});
+for (const [project, items] of projects) merged.push({ project, items });
+for (const p of merged) p.items.sort((a, b) => a.path.localeCompare(b.path));
+fs.writeFileSync(outFile, JSON.stringify({ generated: new Date().toISOString(), projects: merged }, null, 1));
 console.log(`thumbnails ${n}, failures ${fails}, wrote ${outFile}`);

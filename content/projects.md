@@ -9,8 +9,11 @@
 album: det-performative-bildet
 show: Det performative bildet
 
+## Rio Art Residency
+album: rio-art-residency
+year: 2024
+
 ## NFC Summit 2025
-album: nfc-summit-2025
 show: NFC Summit 2025
 
 ## All & Every
