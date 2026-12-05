@@ -67,7 +67,8 @@ const loadProjects = () => projectsCache ||= (async () => {
       const stem = `${base}projects/${m.project}/${m.slug}`;
       // File names are camera/export names, so label media by project instead.
       // ?v= changes when a cover or trim changes, so browsers drop their cached copy.
-      const v = m.poster_at || m.trim ? `?v=${encodeURIComponent(`${m.poster_at || ""}-${m.trim || ""}`)}` : "";
+      // ver is bumped only after the media sync has finished, so the CDN never caches an old file under a new URL.
+      const v = m.ver ? `?v=${encodeURIComponent(m.ver)}` : (m.poster_at || m.trim ? `?v=${encodeURIComponent(`${m.poster_at || ""}-${m.trim || ""}`)}` : "");
       // focus = where square crops center, as "x% y%" (set on the review page). Default favors the top,
       // where faces usually are in tall frames.
       return { type: m.type, title: `${p.title} ${n + 1}`, cover: m.cover === "yes", thumb: `${stem}-thumb.jpg${v}`, loop: m.loop === "yes", focus: m.focus || "50% 30%",
