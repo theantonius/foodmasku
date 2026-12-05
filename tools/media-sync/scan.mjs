@@ -1,6 +1,7 @@
 // Scan mapped Dropbox folders -> review thumbnails in R2 + media/candidates.json.
 // Reads media/scan.csv (project,folder,match,skip,after,before,kind). after/before: capture-date range
-// (Dropbox client_modified, ISO). kind: video or photo to keep only that type. No originals are downloaded for photos:
+// (Dropbox client_modified, ISO). kind: video or photo to keep only that type.
+// preview: seconds of low-res mp4 to make per video (review/…/<hash>.mp4), for telling clips apart. No originals are downloaded for photos:
 // thumbnails come from Dropbox's thumbnail API. Videos get a poster grabbed from the first
 // seconds via a temporary link (ffmpeg reads only what it needs).
 //
@@ -78,7 +79,7 @@ async function thumb(id) {
   if (!r.ok) throw new Error(`thumb ${r.status}`);
   return Buffer.from(await r.arrayBuffer());
 }
-async function videoPoster(id) {
+async function videoPoster(id, previewSecs) {
   // The temporary link grants access to the original: never let it reach the (public) log.
   const { link } = await api("files/get_temporary_link", { path: id });
   const out = path.join(os.tmpdir(), "poster.jpg");
@@ -90,7 +91,17 @@ async function videoPoster(id) {
   try { run("ffmpeg", ["-y", "-loglevel", "error", "-ss", "1", "-i", link, "-frames:v", "1", "-vf", "scale=640:-2", out], 120000); }
   catch { run("ffmpeg", ["-y", "-loglevel", "error", "-i", link, "-frames:v", "1", "-vf", "scale=640:-2", out], 120000); }
   const dur = parseFloat(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", link], 60000).toString()) || 0;
-  return { buf: fs.readFileSync(out), dur };
+  // Optional low-res preview clip (first N seconds) so you can tell look-alike videos apart on the review page.
+  let preview = null;
+  if (previewSecs) {
+    const pv = path.join(os.tmpdir(), "preview.mp4");
+    run("ffmpeg", ["-y", "-loglevel", "error", "-t", String(previewSecs), "-i", link, "-map", "0:v:0", "-map", "0:a:0?",
+      "-vf", "scale=480:480:force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=24",
+      "-c:v", "libx264", "-preset", "veryfast", "-crf", "32", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-ac", "1",
+      "-map_metadata", "-1", "-movflags", "+faststart", pv], 300000);
+    preview = fs.readFileSync(pv);
+  }
+  return { buf: fs.readFileSync(out), dur, preview };
 }
 
 const rows = parseCSV(fs.readFileSync(process.argv[2] || "media/scan.csv", "utf8")).filter(r => r.project && r.folder);
@@ -118,7 +129,14 @@ for (const r of rows) {
       date: f.client_modified, thumb: `${PUBLIC}/${key}` };
     try {
       let buf;
-      if (isVid) { const p = await videoPoster(f.id); buf = p.buf; item.duration = Math.round(p.dur); }
+      if (isVid) {
+        const p = await videoPoster(f.id, +r.preview || 0); buf = p.buf; item.duration = Math.round(p.dur);
+        if (p.preview) {
+          const pk = key.replace(/\.jpg$/, ".mp4");
+          await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: pk, Body: p.preview, ContentType: "video/mp4", CacheControl: "public, max-age=3600" }));
+          item.preview = `${PUBLIC}/${pk}`;
+        }
+      }
       else buf = await thumb(f.id);
       const meta = await sharp(buf).metadata(); item.w = meta.width; item.h = meta.height;
       await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: buf, ContentType: "image/jpeg", CacheControl: "public, max-age=3600" }));

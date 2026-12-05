@@ -56,6 +56,15 @@ h3{font-size:12px;color:var(--dim);font-weight:500;margin:14px 0 6px;overflow-wr
 .ai .mv{display:flex}
 .ai .mv button{flex:1;min-height:30px;padding:0;border-radius:0;border:0;border-top:1px solid var(--line);font-size:15px}
 .ai .vb{position:absolute;left:5px;bottom:36px;background:rgba(0,0,0,.7);border-radius:6px;padding:0 5px;font-size:11px}
+.item .x,.item .pl{position:absolute;top:6px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:28px}
+.item .x{left:6px}
+.item .pl{left:50%;top:50%;margin:-22px 0 0 -22px;width:44px;height:44px;font-size:18px;line-height:44px}
+.item.hid{opacity:.35}
+#pv{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#pv video{max-width:100%;max-height:72vh;border-radius:10px;background:#000}
+#pv .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+#pv .pick.on{background:var(--on);color:#000;border-color:var(--on);font-weight:600}
+#pv .info{color:var(--dim);font-size:13px;text-align:center}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--on);color:#000;padding:8px 14px;border-radius:10px;font-weight:600;display:none}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.name{display:none}.badge{bottom:6px}}
 </style>
@@ -78,6 +87,8 @@ h3{font-size:12px;color:var(--dim);font-weight:500;margin:14px 0 6px;overflow-wr
   <div class="covers" id="coverlist">Loading…</div>
 </section>
 <div id="toast" role="status"></div>
+<div id="pv" role="dialog" aria-label="Preview"><video controls playsinline autoplay></video><div class="info"></div>
+  <div class="bar"><button type="button" data-pv="-1">‹ Prev</button><button type="button" class="pick" data-pv="pick">Pick</button><button type="button" data-pv="hide">Hide</button><button type="button" data-pv="close">Close</button><button type="button" data-pv="1">Next ›</button></div></div>
 <script>
 {
 const KEY = "fm-review-v1";
@@ -93,8 +104,8 @@ const PREFER = /(render|final|images|\/jpg|ready|export|gallery|promo)/i;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
 // seen = albums already shown once; only albums new to this page get default picks.
-let seen = [];
-const save = s => { try { localStorage.setItem(KEY, JSON.stringify({ generated: data.generated, picks: s, seen })); } catch {} };
+let seen = [], hidden = [], showHidden = false;
+const save = s => { try { localStorage.setItem(KEY, JSON.stringify({ generated: data.generated, picks: s, seen, hidden })); } catch {} };
 const toast = t => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 1800); };
 const mmss = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
 let data, picks;
@@ -126,13 +137,16 @@ function render() {
     for (const g of Object.values(groups)) g.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
     return `<section id="${esc(pr.project)}"><h2>${esc(TITLES[pr.project] || pr.project)}</h2>
       <div class="meta"><span data-count="${esc(pr.project)}"></span>
-      <button type="button" data-all="${esc(pr.project)}">Tick all</button><button type="button" data-none="${esc(pr.project)}">Clear</button></div>
-      ${Object.entries(groups).sort(([a], [b]) => a.startsWith("Photos library") && b.startsWith("Photos library") ? a.localeCompare(b) : 0).map(([dir, items]) => `<h3>${esc(dir)}</h3><div class="grid">${items.map(it => `
-        <label class="item${picks[it.id] ? " on" : ""}" data-id="${esc(it.id)}" data-p="${esc(pr.project)}" title="${esc(it.path)}">
+      <button type="button" data-all="${esc(pr.project)}">Tick all</button><button type="button" data-none="${esc(pr.project)}">Clear</button>
+      ${pr.items.some(i => hidden.includes(i.id)) ? `<button type="button" data-showhid>${showHidden ? "Hide hidden" : `Show hidden (${pr.items.filter(i => hidden.includes(i.id)).length})`}</button>` : ""}</div>
+      ${Object.entries(groups).sort(([a], [b]) => a.startsWith("Photos library") && b.startsWith("Photos library") ? a.localeCompare(b) : 0).map(([dir, items]) => (items = items.filter(it => showHidden || !hidden.includes(it.id))).length ? `<h3>${esc(dir)}</h3><div class="grid">${items.map(it => `
+        <label class="item${picks[it.id] ? " on" : ""}${hidden.includes(it.id) ? " hid" : ""}" data-id="${esc(it.id)}" data-p="${esc(pr.project)}" title="${esc(it.path)}">
           <input type="checkbox"${picks[it.id] ? " checked" : ""}>
           ${it.thumb ? `<img loading="lazy" src="${esc(it.thumb)}" alt="${esc(it.name)}">` : `<div class="no">No preview<br>${esc(it.name)}</div>`}
           <span class="tick"></span>${it.type === "video" ? `<span class="badge">▶ ${mmss(it.duration)}</span>` : ""}
-          <div class="name">${esc(it.name)}</div></label>`).join("")}</div>`).join("")}</section>`;
+          ${it.preview ? `<button type="button" class="pl" data-play aria-label="Play preview">▶</button>` : ""}
+          <button type="button" class="x" data-hide aria-label="${hidden.includes(it.id) ? "Unhide" : "Hide"}">${hidden.includes(it.id) ? "↺" : "✕"}</button>
+          <div class="name">${esc(it.name)}</div></label>`).join("")}</div>` : "").join("")}</section>`;
   }).join("");
   nav.innerHTML = data.projects.map(pr => `<a href="#${esc(pr.project)}">${esc((TITLES[pr.project] || pr.project).split(" (")[0])} <b data-navcount="${esc(pr.project)}"></b></a>`).join("");
   counts();
@@ -167,6 +181,47 @@ document.getElementById("main").addEventListener("click", e => {
 document.getElementById("copy").addEventListener("click", async () => {
   const out = data.projects.map(pr => ({ project: pr.project, ids: pr.items.filter(i => picks[i.id]).map(i => i.id) }));
   try { await navigator.clipboard.writeText(JSON.stringify(out)); toast("Picks copied"); } catch { toast("Copy blocked: picks are saved on this page"); }
+});
+
+// Hide and preview controls (buttons inside tiles: don't toggle the pick).
+const toggleHide = id => {
+  const on = !hidden.includes(id);
+  hidden = on ? [...hidden, id] : hidden.filter(x => x !== id);
+  if (on) delete picks[id];
+  save(picks); const y = scrollY; render(); scrollTo(0, y);
+};
+let pvList = [], pvAt = 0;
+const pv = document.getElementById("pv"), pvv = pv.querySelector("video");
+const pvShow = () => {
+  const it = pvList[pvAt]; pvv.src = it.preview; pvv.play().catch(() => {});
+  pv.querySelector(".info").textContent = `${pvAt + 1} / ${pvList.length} · ${it.date ? new Date(new Date(it.date).getTime() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ") + " Rio" : ""} · ${mmss(it.duration)} long · preview is the first 20s · ${it.name}`;
+  const b = pv.querySelector(".pick"); b.classList.toggle("on", !!picks[it.id]); b.textContent = picks[it.id] ? "Picked ✓" : "Pick";
+};
+document.getElementById("main").addEventListener("click", e => {
+  if (e.target.closest("[data-showhid]")) { showHidden = !showHidden; const y = scrollY; render(); scrollTo(0, y); return; }
+  const b = e.target.closest("[data-hide],[data-play]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = b.closest(".item");
+  if (b.dataset.hide !== undefined) return toggleHide(el.dataset.id);
+  // Play: step through the visible videos with previews in this album, in page order.
+  pvList = [...el.closest("section").querySelectorAll(".item")].map(x => data.projects.find(p => p.project === x.dataset.p).items.find(i => i.id === x.dataset.id)).filter(i => i.preview);
+  pvAt = pvList.findIndex(i => i.id === el.dataset.id); pv.style.display = "flex"; pvShow();
+}, true);
+pv.addEventListener("click", e => {
+  const a = e.target.closest("[data-pv]"); if (!a) return;
+  const it = pvList[pvAt], p = data.projects.find(x => x.items.includes(it)).project, k = a.dataset.pv;
+  if (k === "close") { pvv.pause(); pv.style.display = "none"; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (k === "pick") { set(it.id, p, !picks[it.id]); save(picks); counts(); return pvShow(); }
+  if (k === "hide") { if (!hidden.includes(it.id)) { hidden.push(it.id); delete picks[it.id]; save(picks); } pvList.splice(pvAt, 1); toast("Hidden"); if (!pvList.length) { pvv.pause(); pv.style.display = "none"; render(); return; } pvAt = Math.min(pvAt, pvList.length - 1); return pvShow(); }
+  pvAt = (pvAt + +k + pvList.length) % pvList.length; pvShow();
+});
+document.addEventListener("keydown", e => {
+  if (pv.style.display !== "flex") return;
+  if (e.key === "Escape") pv.querySelector('[data-pv="close"]').click();
+  if (e.key === "ArrowRight") pv.querySelector('[data-pv="1"]').click();
+  if (e.key === "ArrowLeft") pv.querySelector('[data-pv="-1"]').click();
+  if (e.key === "h") pv.querySelector('[data-pv="hide"]').click();
+  if (e.key === "p") pv.querySelector('[data-pv="pick"]').click();
 });
 
 // Video covers: one entry per video already copied to R2 (media/manifest.csv).
@@ -264,13 +319,14 @@ fetch("media/candidates.json?" + Date.now()).then(r => r.json()).then(d => {
   picks = stored && stored.picks ? stored.picks : {};
   // Older saves have no seen list: treat every album as seen, so an album left empty stays empty.
   seen = stored ? (stored.seen || d.projects.map(p => p.project)) : [];
+  hidden = (stored && stored.hidden) || [];
   const def = defaults();
   for (const pr of data.projects) {
     if (seen.includes(pr.project)) continue;
     for (const i of pr.items) if (def[i.id]) picks[i.id] = def[i.id];
     seen.push(pr.project);
   }
-  save(picks); window.__review = { get picks() { return picks; }, generated: d.generated };
+  save(picks); window.__review = { get picks() { return picks; }, get hidden() { return hidden; }, generated: d.generated };
   render();
 }).catch(e => { document.getElementById("total").textContent = "Could not load candidates: " + e.message; });
 }
