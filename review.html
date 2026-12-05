@@ -127,7 +127,7 @@ function render() {
     return `<section id="${esc(pr.project)}"><h2>${esc(TITLES[pr.project] || pr.project)}</h2>
       <div class="meta"><span data-count="${esc(pr.project)}"></span>
       <button type="button" data-all="${esc(pr.project)}">Tick all</button><button type="button" data-none="${esc(pr.project)}">Clear</button></div>
-      ${Object.entries(groups).map(([dir, items]) => `<h3>${esc(dir)}</h3><div class="grid">${items.map(it => `
+      ${Object.entries(groups).sort(([a], [b]) => a.startsWith("Photos library") && b.startsWith("Photos library") ? a.localeCompare(b) : 0).map(([dir, items]) => `<h3>${esc(dir)}</h3><div class="grid">${items.map(it => `
         <label class="item${picks[it.id] ? " on" : ""}" data-id="${esc(it.id)}" data-p="${esc(pr.project)}" title="${esc(it.path)}">
           <input type="checkbox"${picks[it.id] ? " checked" : ""}>
           ${it.thumb ? `<img loading="lazy" src="${esc(it.thumb)}" alt="${esc(it.name)}">` : `<div class="no">No preview<br>${esc(it.name)}</div>`}
