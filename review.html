@@ -73,7 +73,9 @@ const TITLES = {
 const PREFER = /(render|final|images|\/jpg|ready|export|gallery|promo)/i;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
-const save = s => { try { localStorage.setItem(KEY, JSON.stringify({ generated: data.generated, picks: s })); } catch {} };
+// seen = albums already shown once; only albums new to this page get default picks.
+let seen = [];
+const save = s => { try { localStorage.setItem(KEY, JSON.stringify({ generated: data.generated, picks: s, seen })); } catch {} };
 const toast = t => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 1800); };
 const mmss = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
 let data, picks;
@@ -175,9 +177,14 @@ fetch("media/candidates.json?" + Date.now()).then(r => r.json()).then(d => {
   const stored = load();
   // Keep earlier picks across rescans; only a first visit gets the default picks.
   picks = stored && stored.picks ? stored.picks : {};
-  // Albums with nothing picked yet (first visit, or new after a rescan) get the default picks.
+  // Older saves have no seen list: treat every album as seen, so an album left empty stays empty.
+  seen = stored ? (stored.seen || d.projects.map(p => p.project)) : [];
   const def = defaults();
-  for (const pr of data.projects) if (!pr.items.some(i => picks[i.id])) for (const i of pr.items) if (def[i.id]) picks[i.id] = def[i.id];
+  for (const pr of data.projects) {
+    if (seen.includes(pr.project)) continue;
+    for (const i of pr.items) if (def[i.id]) picks[i.id] = def[i.id];
+    seen.push(pr.project);
+  }
   save(picks); window.__review = { get picks() { return picks; }, generated: d.generated };
   render();
 }).catch(e => { document.getElementById("total").textContent = "Could not load candidates: " + e.message; });
