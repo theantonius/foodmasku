@@ -126,8 +126,14 @@ async function photo(srcFile, outFile) {
 const trimArgs = t => { const m = (t || "").match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/); return m ? ["-ss", m[1], "-to", m[2]] : []; };
 
 function grabFrame(input, at, out) {
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(at), "-i", input, "-frames:v", "1", "-q:v", "2", out],
+  // A time at or past the end (the browser can report a hair more than the encoded length) uses the last frame.
+  const dur = parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", input]).toString()) || 0;
+  const t = dur ? Math.max(0, Math.min(+at, dur - 0.2)) : +at;
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", t.toFixed(2), "-i", input, "-frames:v", "1", "-q:v", "2", out],
     { stdio: ["ignore", "ignore", "pipe"] });
+  if (!fs.existsSync(out) || !fs.statSync(out).size)
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-sseof", "-0.5", "-i", input, "-frames:v", "1", "-q:v", "2", out],
+      { stdio: ["ignore", "ignore", "pipe"] });
 }
 
 function video(srcFile, outFile, posterFile, trim, posterAt) {
