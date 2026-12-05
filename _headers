@@ -1,0 +1,19 @@
+# Cloudflare Pages response headers.
+# Code and content change with every push: browsers must check for a newer copy each visit
+# (unchanged files come back as a tiny 304, so this stays fast).
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+/content/*
+  Cache-Control: no-cache
+/media/*
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+
+# The review page is internal: keep it out of search engines.
+/review*
+  X-Robots-Tag: noindex, nofollow
