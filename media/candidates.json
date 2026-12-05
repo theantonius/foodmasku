@@ -202,40 +202,6 @@
      "preview": "https://media.foodmasku.com/review/rio-art-residency/cec7d2bf6c247c36.mp4",
      "w": 640,
      "h": 1138
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAAPLYQ",
-     "name": "foodmasku_throwsoup_closeup.mov",
-     "path": "/foodmasku_2024/06_june/foodmasku_ThrowSoup/foodmasku_throwsoup_closeup.mov",
-     "type": "video",
-     "size": 161030868,
-     "date": "2024-05-26T18:57:55Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/dfa7be1894f54baf.jpg",
-     "duration": 86,
-     "w": 640,
-     "h": 1138
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAAPLag",
-     "name": "foodmasku_throwsoup_1.jpg",
-     "path": "/foodmasku_2024/06_june/foodmasku_ThrowSoup/foodmasku_throwsoup_1.jpg",
-     "type": "photo",
-     "size": 340034,
-     "date": "2024-05-31T19:05:29Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/b4a733b4972c36c5.jpg",
-     "w": 360,
-     "h": 640
-    },
-    {
-     "id": "id:uI1gB4MIS9oAAAAAAAPLaw",
-     "name": "foodmasku_throwsoup_1crop.jpg",
-     "path": "/foodmasku_2024/06_june/foodmasku_ThrowSoup/foodmasku_throwsoup_1crop.jpg",
-     "type": "photo",
-     "size": 185757,
-     "date": "2024-05-31T19:05:31Z",
-     "thumb": "https://media.foodmasku.com/review/nfc-summit-2025/b02e753331ceeb3b.jpg",
-     "w": 480,
-     "h": 480
     }
    ]
   },
