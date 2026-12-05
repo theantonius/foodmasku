@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T17:48:46.772Z",
+ "generated": "2026-12-05T18:50:58.468Z",
  "projects": [
   {
    "project": "det-performative-bildet",
@@ -45,6 +45,119 @@
   {
    "project": "rio-art-residency",
    "items": [
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLgg",
+     "name": "ButIsItBananas.png",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/ButIsItBananas.png",
+     "type": "photo",
+     "size": 14193632,
+     "date": "2024-06-03T17:47:27Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/2c69d04f7c7490a2.jpg",
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLgw",
+     "name": "cheeseboard.jpg",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/cheeseboard.jpg",
+     "type": "photo",
+     "size": 5023724,
+     "date": "2021-04-19T02:36:08Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/838332f23bee2dee.jpg",
+     "w": 427,
+     "h": 640
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLhw",
+     "name": "chocolate-coveredstrawberries.jpg",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/chocolate-coveredstrawberries.jpg",
+     "type": "photo",
+     "size": 367753,
+     "date": "2024-06-03T17:51:35Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/65c6fbe4a5e72107.jpg",
+     "w": 428,
+     "h": 640
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLgQ",
+     "name": "headshot-06-poboy-mangemasku-1920x1080.jpg",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/headshot-06-poboy-mangemasku-1920x1080.jpg",
+     "type": "photo",
+     "size": 1105973,
+     "date": "2022-05-11T15:51:53Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/6d093d7067434dc9.jpg",
+     "w": 360,
+     "h": 640
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLgA",
+     "name": "headshot-06-poboy-mangemasku-5-4.jpg",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/headshot-06-poboy-mangemasku-5-4.jpg",
+     "type": "photo",
+     "size": 5670488,
+     "date": "2022-05-09T20:59:48Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/489c57568dd0edf3.jpg",
+     "w": 480,
+     "h": 600
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLhg",
+     "name": "mapoule.png",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/mapoule.png",
+     "type": "photo",
+     "size": 12641919,
+     "date": "2024-06-03T17:51:20Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/d571a72d33ab3f36.jpg",
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLhQ",
+     "name": "SR_RAW_DOG_FULLRES.mp4",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/SR_RAW_DOG_FULLRES.mp4",
+     "type": "video",
+     "size": 29150159,
+     "date": "2022-05-23T15:20:13Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/a0e991412f30cb54.jpg",
+     "duration": 14,
+     "w": 640,
+     "h": 640
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLhA",
+     "name": "SR_RAW_DOG_V01_lores.gif",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/SR_RAW_DOG_V01_lores.gif",
+     "type": "photo",
+     "size": 2340427,
+     "date": "2022-05-23T06:59:02Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/e550db7e1927921c.jpg",
+     "w": 480,
+     "h": 480
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLpA",
+     "name": "C0013.MP4",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/ThrowSoup_Live/horizontal/C0013.MP4",
+     "type": "video",
+     "size": 19257946937,
+     "date": "2024-06-22T22:04:14Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/cb729552f935cbdb.jpg",
+     "duration": 2882,
+     "w": 640,
+     "h": 360
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPLog",
+     "name": "C0006.MP4",
+     "path": "/foodmasku_2024/06_june/foodmasku_RioResidency/ThrowSoup_Live/vertical/C0006.MP4",
+     "type": "video",
+     "size": 19224392121,
+     "date": "2024-06-22T22:04:04Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/1a889ad9fcdf55a9.jpg",
+     "duration": 2881,
+     "w": 640,
+     "h": 1138
+    },
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPLag",
      "name": "foodmasku_throwsoup_1.jpg",
@@ -123,6 +236,18 @@
      "duration": 86,
      "w": 640,
      "h": 1138
+    },
+    {
+     "id": "id:uI1gB4MIS9oAAAAAAAPNlw",
+     "name": "Video Jul 17 2024, 9 32 25 AM.mp4",
+     "path": "/foodmasku_2024/07_july/rio in nyc/Video Jul 17 2024, 9 32 25 AM.mp4",
+     "type": "video",
+     "size": 73200409,
+     "date": "2024-07-17T14:34:43Z",
+     "thumb": "https://media.foodmasku.com/review/rio-art-residency/d78ad896031a42e6.jpg",
+     "duration": 361,
+     "w": 640,
+     "h": 350
     }
    ]
   },
@@ -487,8 +612,8 @@
     },
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPNig",
-     "name": "Rise\uff1a The Artist Within [449538589].mp4",
-     "path": "/foodmasku_2024/07_july/Paris/interviews/interviews_tommy_foodmasku/Rise\uff1a The Artist Within [449538589].mp4",
+     "name": "Rise： The Artist Within [449538589].mp4",
+     "path": "/foodmasku_2024/07_july/Paris/interviews/interviews_tommy_foodmasku/Rise： The Artist Within [449538589].mp4",
      "type": "video",
      "size": 60456664,
      "date": "2024-07-16T16:00:49Z",
@@ -3123,7 +3248,7 @@
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPB7g",
      "name": "43.FOODMASKU FINALE.mov",
-     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m\u00b2/43.FOODMASKU FINALE.mov",
+     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m²/43.FOODMASKU FINALE.mov",
      "type": "video",
      "size": 25087088,
      "date": "2024-04-26T20:08:15Z",
@@ -3135,7 +3260,7 @@
     {
      "id": "id:uI1gB4MIS9oAAAAAAAPB-g",
      "name": "Artcrush_2m2_62.jpg",
-     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m\u00b2/Artcrush_2m2_62.jpg",
+     "path": "/foodmasku_2024/artcrush_billboards/nyc-timessquare_43_foodmasku/2m²/Artcrush_2m2_62.jpg",
      "type": "photo",
      "size": 12307766,
      "date": "2024-04-26T20:08:15Z",
