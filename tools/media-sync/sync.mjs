@@ -54,6 +54,14 @@ function parseCSV(text) {
 // Test hook: read "Dropbox" files from a local folder instead of the API.
 const MOCK = process.env.DROPBOX_MOCK_DIR;
 
+// Retry network calls a few times: a run once died on a single connect timeout.
+async function retry(fn, tries = 4) {
+  for (let i = 1; ; i++) {
+    try { return await fn(); }
+    catch (e) { if (i >= tries) throw e; await new Promise(r => setTimeout(r, 2000 * i)); }
+  }
+}
+
 async function dropboxToken() {
   if (MOCK) return "mock";
   const r = await fetch("https://api.dropboxapi.com/oauth2/token", {
@@ -137,7 +145,9 @@ function video(srcFile, outFile, posterFile, trim, posterAt) {
 
 const rows = parseCSV(fs.readFileSync(MANIFEST, "utf8")).filter(r => r.slug && r.dropbox && (!ONLY || r.project === ONLY));
 console.log(`${rows.length} rows${ONLY ? ` (project ${ONLY})` : ""}`);
-const token = await dropboxToken();
+// Only connect to Dropbox when a file actually has to be downloaded.
+let token;
+const getToken = async () => (token ||= await retry(dropboxToken));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "media-"));
 let done = 0, skipped = 0, failed = 0;
 
@@ -181,7 +191,7 @@ for (const r of rows) {
   }
   const src = path.join(tmp, "src" + (path.extname(r.dropbox_name || "") || (isVideo ? ".mov" : ".jpg")));
   try {
-    await download(token, r.dropbox, src);
+    await retry(async () => download(await getToken(), r.dropbox, src));
     if (isVideo) {
       const out = path.join(tmp, "out.mp4"), poster = path.join(tmp, "poster.jpg");
       const { dur, raw } = video(src, out, poster, trim, posterAt);
