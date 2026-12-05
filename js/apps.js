@@ -68,7 +68,9 @@ const loadProjects = () => projectsCache ||= (async () => {
       // File names are camera/export names, so label media by project instead.
       // ?v= changes when a cover or trim changes, so browsers drop their cached copy.
       const v = m.poster_at || m.trim ? `?v=${encodeURIComponent(`${m.poster_at || ""}-${m.trim || ""}`)}` : "";
-      return { type: m.type, title: `${p.title} ${n + 1}`, thumb: `${stem}-thumb.jpg${v}`, loop: m.loop === "yes",
+      // focus = where square crops center, as "x% y%" (set on the review page). Default favors the top,
+      // where faces usually are in tall frames.
+      return { type: m.type, title: `${p.title} ${n + 1}`, thumb: `${stem}-thumb.jpg${v}`, loop: m.loop === "yes", focus: m.focus || "50% 30%",
         src: m.type === "video" ? `${stem}.mp4${m.trim ? v : ""}` : `${stem}.jpg`, poster: m.type === "video" ? `${stem}-poster.jpg${v}` : "" };
     }) : [];
     return { ...p, id: slugify(p.title), showData: show, items };
@@ -101,7 +103,7 @@ window.APPS = [
       const img = (p, w, cls = "") => {
         if (p.type) { // project media: small thumbnail in grids, full copy in the viewer
           const u = w <= 400 ? p.thumb : (p.type === "video" ? p.poster : p.src);
-          return `<img ${cls} loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(p.title)}">`;
+          return `<img ${cls} loading="lazy" decoding="async" src="${esc(u)}" style="object-position:${esc(p.focus)}" alt="${esc(p.title)}">`;
         }
         const full = esc(src(p.image));
         return `<img ${cls} loading="lazy" decoding="async" src="${esc(thumb(src(p.image), w))}" ${fallback(full)} alt="${esc(p.alt || p.title)}">`;
