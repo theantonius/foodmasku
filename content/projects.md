@@ -22,6 +22,12 @@ show: NFC Summit 2025
 album: all-and-every
 show: All & Every: Tommy Hollenstein & Foodmasku
 
+## codemasku.js
+album: codemasku-js
+section: projects
+year: 2025
+Three mediums with performance art: code (p5.js), 3D (three.js) and AI music (Suno).
+
 ## Season's Eatings
 section: projects
 album: seasons-eatings
