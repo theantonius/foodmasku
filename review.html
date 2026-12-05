@@ -136,7 +136,10 @@ fetch("media/candidates.json?" + Date.now()).then(r => r.json()).then(d => {
   data = d;
   const stored = load();
   // Keep earlier picks across rescans; only a first visit gets the default picks.
-  picks = stored && stored.picks ? stored.picks : defaults();
+  picks = stored && stored.picks ? stored.picks : {};
+  // Albums with nothing picked yet (first visit, or new after a rescan) get the default picks.
+  const def = defaults();
+  for (const pr of data.projects) if (!pr.items.some(i => picks[i.id])) for (const i of pr.items) if (def[i.id]) picks[i.id] = def[i.id];
   save(picks); window.__review = { get picks() { return picks; }, generated: d.generated };
   render();
 }).catch(e => { document.getElementById("total").textContent = "Could not load candidates: " + e.message; });
